@@ -41,8 +41,6 @@ $string['gridflowlayout']          = 'Course layout';
 $string['gridflowlayout_help']     = 'Choose how sections and activities are displayed in this course.';
 $string['gridflow_layout_grid']      = 'Grid / Card';
 $string['gridflow_layout_accordion'] = 'Accordion / List';
-$string['gridflow_layout_tabs']      = 'Tabbed';
-$string['gridflow_layout_timeline']  = 'Timeline / Progress';
 
 // Admin site-level defaults.
 $string['defaultlayout']                    = 'Default course layout';
@@ -55,6 +53,8 @@ $string['defaultshowteacherinfo']           = 'Show teacher info by default';
 $string['defaultshowteacherinfo_desc']      = 'Display teacher name and avatar in the course header.';
 $string['defaultshowprogressbar']           = 'Show progress bar by default';
 $string['defaultshowprogressbar_desc']      = 'Display overall course completion progress in the header.';
+$string['defaultshowcoursecontentsheading']     = 'Show course contents heading by default';
+$string['defaultshowcoursecontentsheading_desc']= 'Display the "Course Contents" label card at the top of the course index for new courses.';
 
 // Course-level settings.
 $string['gridcolumns']              = 'Grid columns';
@@ -77,6 +77,13 @@ $string['summarytruncatelength']    = 'Summary max length';
 $string['summarytruncatelength_help'] = 'Maximum characters shown in section/activity summary previews.';
 $string['hidegeneralsectionwhenempty']      = 'Hide general section when empty';
 $string['hidegeneralsectionwhenempty_help'] = 'Hides section 0 (General) when it has no activities and no summary.';
+$string['showcoursecontentsheading']          = 'Show course contents heading';
+$string['showcoursecontentsheading_help']     = 'Display the "Course Contents" label card with the section count at the top of the course index.';
+$string['accordionheaderstyle']               = 'Accordion header style';
+$string['accordionheaderstyle_help']          = 'Visual style for the accordion headers.';
+$string['headerstyle_default']                = 'Default (White)';
+$string['headerstyle_colored']                = 'Subtle Color';
+$string['headerstyle_bold']                   = 'Bold Background';
 
 // Activity strings.
 $string['viewactivity']     = 'View activity';

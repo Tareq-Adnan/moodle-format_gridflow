@@ -31,6 +31,10 @@ namespace format_gridflow\output\courseformat;
 
 defined('MOODLE_INTERNAL') || die();
 
+// Constants may not be loaded yet when this class is autoloaded independently.
+defined('GRIDFLOW_LAYOUT_GRID')      || define('GRIDFLOW_LAYOUT_GRID', 0);
+defined('GRIDFLOW_LAYOUT_ACCORDION') || define('GRIDFLOW_LAYOUT_ACCORDION', 1);
+
 use core_courseformat\output\local\content as content_base;
 use renderer_base;
 
@@ -38,7 +42,6 @@ use renderer_base;
  * Content output class for GridFlow format.
  */
 class content extends content_base {
-
     /**
      * Export data for the main course content template.
      *
@@ -62,6 +65,7 @@ class content extends content_base {
         $gridcols  = max(1, (int)($settings['gridcolumns']     ?? 3));
         $cardstyle = (int)($settings['sectioncardstyle']       ?? 0);
         $expanded  = (int)($settings['defaultsectionexpanded'] ?? 1);
+        $showcontents = !empty($settings['showcoursecontentsheading']);
 
         $data->gridflow_layout        = $layout;
         $data->gridflow_isgrid        = ($layout === GRIDFLOW_LAYOUT_GRID);
@@ -74,6 +78,11 @@ class content extends content_base {
         $data->gridflow_layoutclass   = ($layout === GRIDFLOW_LAYOUT_ACCORDION)
             ? 'gridflow-accordion'
             : 'gridflow-grid';
+        $data->showcoursecontentsheading = $showcontents;
+
+        // Accordion style.
+        $accstyle = (int)($settings['accordionheaderstyle'] ?? 0);
+        $data->gridflow_accstyleclass = 'accstyle-' . $accstyle;
 
         return $data;
     }

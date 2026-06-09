@@ -71,10 +71,12 @@ Section cards: activities hidden, revealed by toggle button.
     {{! ─── Section cards grid ───────────────────────────────────────────── }}
     {{#hassections}}
 
+    {{#showcoursecontentsheading}}
     <div class="gf-course-contents">
         <span class="gf-content-icon">{{#pix}}icon, mod_imscp, "IMSC module"{{/pix}}</span>
         <span class="title">Course Contents ({{sectionnum}})</span>
     </div>
+    {{/showcoursecontentsheading}}
 
     <div class="gf-grid row">
         {{#sections}}
@@ -95,7 +97,7 @@ Section cards: activities hidden, revealed by toggle button.
                         <div class="gf-card-head">
                             <!-- <span class="gf-num" aria-hidden="true">{{index}}</span> -->
                             <h4 class="gf-card-title">
-                                <a href="{{sectionurl}}" class="gf-section-link text-decoration-none">{{title}}</a>
+                                <span class="gf-section-link text-decoration-none">{{title}}</span>
                             </h4>
                             {{#hidden}}<span
                                 class="gf-badge-hidden">{{#str}}hidefromothers,format_gridflow{{/str}}</span>{{/hidden}}

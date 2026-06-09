@@ -27,8 +27,6 @@ defined('MOODLE_INTERNAL') || die;
 // Constants may not be loaded yet when settings.php is included independently.
 defined('GRIDFLOW_LAYOUT_GRID')      || define('GRIDFLOW_LAYOUT_GRID',      0);
 defined('GRIDFLOW_LAYOUT_ACCORDION') || define('GRIDFLOW_LAYOUT_ACCORDION', 1);
-defined('GRIDFLOW_LAYOUT_TABS')      || define('GRIDFLOW_LAYOUT_TABS',      2);
-defined('GRIDFLOW_LAYOUT_TIMELINE')  || define('GRIDFLOW_LAYOUT_TIMELINE',  3);
 
 if ($ADMIN->fulltree) {
 
@@ -41,8 +39,6 @@ if ($ADMIN->fulltree) {
         [
             GRIDFLOW_LAYOUT_GRID      => get_string('gridflow_layout_grid', 'format_gridflow'),
             GRIDFLOW_LAYOUT_ACCORDION => get_string('gridflow_layout_accordion', 'format_gridflow'),
-            GRIDFLOW_LAYOUT_TABS      => get_string('gridflow_layout_tabs', 'format_gridflow'),
-            GRIDFLOW_LAYOUT_TIMELINE  => get_string('gridflow_layout_timeline', 'format_gridflow'),
         ]
     ));
 
@@ -101,6 +97,31 @@ if ($ADMIN->fulltree) {
         [
             1 => get_string('yes'),
             0 => get_string('no'),
+        ]
+    ));
+
+    // Show course contents heading default.
+    $settings->add(new admin_setting_configselect(
+        'format_gridflow/defaultshowcoursecontentsheading',
+        get_string('defaultshowcoursecontentsheading', 'format_gridflow'),
+        get_string('defaultshowcoursecontentsheading_desc', 'format_gridflow'),
+        1,
+        [
+            1 => get_string('yes'),
+            0 => get_string('no'),
+        ]
+    ));
+
+    // Default accordion header style.
+    $settings->add(new admin_setting_configselect(
+        'format_gridflow/defaultaccordionheaderstyle',
+        get_string('accordionheaderstyle', 'format_gridflow'),
+        get_string('accordionheaderstyle_help', 'format_gridflow'),
+        0,
+        [
+            0 => get_string('headerstyle_default', 'format_gridflow'),
+            1 => get_string('headerstyle_colored', 'format_gridflow'),
+            2 => get_string('headerstyle_bold', 'format_gridflow'),
         ]
     ));
 }

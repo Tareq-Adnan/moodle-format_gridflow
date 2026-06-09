@@ -60,7 +60,14 @@
 
     {{! ─── Accordion sections ───────────────────────────────────────────── }}
     {{#hassections}}
-    <div class="gf-acc-list">
+    {{#showcoursecontentsheading}}
+    <div class="gf-course-contents">
+        <span class="gf-content-icon">{{#pix}}icon, mod_imscp, "IMSC module"{{/pix}}</span>
+        <span class="title">Course Contents ({{sectionnum}})</span>
+    </div>
+    {{/showcoursecontentsheading}}
+
+    <div class="gf-acc-list {{gridflow_accstyleclass}}">
         {{#sections}}
         <div class="gf-acc-item {{#hidden}}gf-hidden{{/hidden}}" data-section="{{index}}" data-sectionid="{{id}}">
 

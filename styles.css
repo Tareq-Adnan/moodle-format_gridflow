@@ -838,6 +838,36 @@ li>.gf-act-link {
     /* align-items: center; */
     /* gap: 6px; */
 }
+
+/* Accordion style variants */
+.accstyle-1 .gf-acc-header {
+    background: #f8faff;
+    border-left: 4px solid var(--gf-primary);
+}
+
+.accstyle-1 .gf-acc-header[aria-expanded="true"] {
+    background: #eef3ff;
+}
+
+.accstyle-2 .gf-acc-header {
+    background: var(--gf-primary);
+    color: #fff;
+}
+
+.accstyle-2 .gf-acc-header .gf-acc-title,
+.accstyle-2 .gf-acc-header .gf-chevron,
+.accstyle-2 .gf-acc-header .gf-acc-progress {
+    color: #fff;
+}
+
+.accstyle-2 .gf-acc-header .gf-num {
+    background: #fff;
+    color: var(--gf-primary);
+}
+
+.accstyle-2 .gf-acc-header[aria-expanded="true"] {
+    background: var(--gf-primary-dk);
+}
 .format_gridflow-lecture-icon svg {
     height: 22px;
     width: 22px;

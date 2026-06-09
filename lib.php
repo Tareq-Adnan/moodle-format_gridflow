@@ -160,8 +160,17 @@ class format_gridflow extends core_courseformat\base {
                     'default' => 0,
                     'type'    => PARAM_INT,
                 ],
-            ];
-        }
+                'showcoursecontentsheading' => [
+                    'default' => (int)(get_config('format_gridflow', 'defaultshowcoursecontentsheading') ?? 1),
+                    'type'    => PARAM_INT,
+                ],
+                'accordionheaderstyle' => [
+                    'default' => (int)(get_config('format_gridflow', 'defaultaccordionheaderstyle') ?? 0),
+                    'type'    => PARAM_INT,
+                ],
+                ];
+                }
+
 
         if ($foreditform && !isset($courseformatoptions['hiddensections']['label'])) {
             $edits = [
@@ -242,6 +251,24 @@ class format_gridflow extends core_courseformat\base {
                     'element_type'   => 'select',
                     'element_attributes' => [[0 => new lang_string('show'), 1 => new lang_string('hide')]],
                     'help'           => 'hidegeneralsectionwhenempty',
+                    'help_component' => 'format_gridflow',
+                ],
+                'showcoursecontentsheading' => [
+                    'label'          => new lang_string('showcoursecontentsheading', 'format_gridflow'),
+                    'element_type'   => 'select',
+                    'element_attributes' => [[1 => new lang_string('yes'), 0 => new lang_string('no')]],
+                    'help'           => 'showcoursecontentsheading',
+                    'help_component' => 'format_gridflow',
+                ],
+                'accordionheaderstyle' => [
+                    'label'          => new lang_string('accordionheaderstyle', 'format_gridflow'),
+                    'element_type'   => 'select',
+                    'element_attributes' => [[
+                        0 => new lang_string('headerstyle_default', 'format_gridflow'),
+                        1 => new lang_string('headerstyle_colored', 'format_gridflow'),
+                        2 => new lang_string('headerstyle_bold', 'format_gridflow'),
+                    ]],
+                    'help'           => 'accordionheaderstyle',
                     'help_component' => 'format_gridflow',
                 ],
             ];
