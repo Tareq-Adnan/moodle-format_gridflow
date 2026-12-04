@@ -18,9 +18,9 @@
  * GridFlow Course Format — format.php
  *
  * Three rendering modes:
- *   1. EDITING ON          → Moodle core component renderer (full edit UI)
- *   2. EDITING OFF + ?section=N → Single-section page (activities list for that section)
- *   3. EDITING OFF         → Custom card/accordion overview
+ *   1. EDITING ON               -> Moodle core component renderer (full edit UI)
+ *   2. EDITING OFF + ?section=N -> Single-section page (activities list for that section)
+ *   3. EDITING OFF              -> Custom card/accordion overview
  *
  * @package    format_gridflow
  * @copyright  2026 GridFlow
@@ -32,56 +32,50 @@ defined('MOODLE_INTERNAL') || die();
 require_once($CFG->libdir . '/filelib.php');
 require_once($CFG->libdir . '/completionlib.php');
 
-$format   = course_get_format($course);
-$course   = $format->get_course();
-$modinfo  = get_fast_modinfo($course);
+$format = course_get_format($course);
+$course = $format->get_course();
+$modinfo = get_fast_modinfo($course);
 $renderer = $PAGE->get_renderer('format_gridflow');
 $settings = $format->get_settings();
-$layout   = (int)($settings['gridflowlayout'] ?? GRIDFLOW_LAYOUT_GRID);
+$layout = (int)($settings['gridflowlayout'] ?? GRIDFLOW_LAYOUT_GRID);
 
 // Get requested section number (0 = show all).
-$displaysection = optional_param('section', 0, PARAM_INT);
+$displaysection = max(0, optional_param('section', 0, PARAM_INT));
 
 // Make sure section 0 exists.
 course_create_sections_if_missing($course, 0);
 
-// ── EDIT MODE ─────────────────────────────────────────────────────────────────
+// Edit mode: delegate to Moodle 4.x+ core reactive output.
 if ($PAGE->user_is_editing()) {
-    // Moodle 4.x core output: gives us add-activity, add-section,
-    // bulk actions, drag-drop, inline rename — everything for free.
+    if ($displaysection > 0) {
+        $format->set_sectionnum($displaysection);
+    }
     $outputclass = $format->get_output_classname('content');
-    $widget      = new $outputclass($format);
+    $widget = new $outputclass($format);
     echo $renderer->render($widget);
     return;
 }
 
-// ── VIEW MODE — load JS strings ───────────────────────────────────────────────
-$PAGE->requires->strings_for_js(
-    ['viewactivity', 'viewtopic', 'showless', 'expandall', 'collapseall',
-     'courseprogresstitle', 'activitiescompleted', 'previous', 'next'],
-    'format_gridflow'
-);
-
-// ── VIEW MODE — SINGLE SECTION PAGE (?section=N) ──────────────────────────────
+// View mode: single section page (?section=N).
 if ($displaysection > 0) {
-    // Validate the section exists and user can see it.
     $sectioninfo = $modinfo->get_section_info($displaysection);
 
     if (!$sectioninfo) {
-        // Section doesn't exist — redirect back to course.
         redirect(course_get_url($course));
     }
 
     $context = context_course::instance($course->id);
-    if (!$sectioninfo->uservisible &&
-        !has_capability('moodle/course:viewhiddensections', $context)) {
-        // Not visible to this user.
-        redirect(course_get_url($course), get_string('notavailable'));
+    if (
+        !$sectioninfo->uservisible &&
+        !has_capability('moodle/course:viewhiddensections', $context)
+    ) {
+        $message = $sectioninfo->availableinfo ? get_string('notavailable') : '';
+        redirect(course_get_url($course), $message);
     }
 
-    echo $renderer->render_single_section($course, $displaysection, $settings, $modinfo);
+    echo $renderer->render_single_section($course, $displaysection, $modinfo);
     return;
 }
 
-// ── VIEW MODE — ALL SECTIONS OVERVIEW (card / accordion) ──────────────────────
-echo $renderer->render_gridflow($course, 0, $settings, $layout);
+// View mode: all sections overview (card / accordion).
+echo $renderer->render_gridflow($course, $settings, $layout);

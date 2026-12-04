@@ -1,5 +1,17 @@
 // This file is part of Moodle - http://moodle.org/
-// Moodle is free software; GNU GPL v3 or later.
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
  * GridFlow — view-mode visual behaviour.
@@ -7,128 +19,207 @@
  * Only loaded in view mode. Handles:
  *   Grid:      toggle activity list inside a card
  *   Accordion: expand/collapse sections, keyboard support,
- *              expand-all / collapse-all, localStorage persistence
+ *              expand-all / collapse-all, scoped localStorage persistence
  *
  * @module     format_gridflow/main
  * @copyright  2026 GridFlow
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-define(['jquery'], function($) {
 
-    var LAYOUT_GRID      = 0;
-    var LAYOUT_ACCORDION = 1;
+import $ from 'jquery';
+import {getString} from 'core/str';
 
-    // ── Grid ─────────────────────────────────────────────────────────────────
+const LAYOUT_ACCORDION = 1;
 
-    function initGrid() {
-        var $w = $('#gridflow-wrap.gridflow-grid');
-        if (!$w.length) { return; }
+/**
+ * Build a scoped localStorage key for accordion section state.
+ *
+ * @param {number} userid Current user ID.
+ * @param {number} courseid Current course ID.
+ * @param {number|string} sectionid Section record ID.
+ * @returns {string}
+ */
+const getStorageKey = (userid, courseid, sectionid) => `gf_s_${userid}_${courseid}_${sectionid}`;
 
-        $w.on('click', '.gf-btn-toggle', function(e) {
-            e.stopPropagation();
-            var $btn  = $(this);
-            var $card = $btn.closest('.gf-card');
-            var $list = $card.find('.gf-act-list');
-            var $icon = $btn.find('.gf-toggle-icon');
-            var $lbl  = $btn.find('.gf-toggle-label');
-            var open  = $btn.attr('aria-expanded') === 'true';
+/**
+ * Read a value safely from localStorage.
+ *
+ * @param {string} key Storage key.
+ * @returns {string|null}
+ */
+const readStorage = (key) => {
+    try {
+        return window.localStorage.getItem(key);
+    } catch {
+        return null;
+    }
+};
 
-            if (open) {
-                $list.slideUp(200, function() { $(this).attr('hidden', true); });
-                $btn.attr('aria-expanded', 'false');
-                $icon.css('transform', 'rotate(0deg)');
-                $lbl.text($btn.data('show') || 'Show activities');
-            } else {
-                $list.removeAttr('hidden').hide().slideDown(200);
-                $btn.attr('aria-expanded', 'true');
-                $icon.css('transform', 'rotate(-180deg)');
-                $lbl.text($btn.data('hide') || 'Hide activities');
-            }
-        });
+/**
+ * Write a value safely to localStorage.
+ *
+ * @param {string} key Storage key.
+ * @param {string} value Value to persist.
+ */
+const writeStorage = (key, value) => {
+    try {
+        window.localStorage.setItem(key, value);
+    } catch {
+        // Ignore storage errors (e.g. private browsing / quota exceeded).
+    }
+};
+
+/**
+ * Initialize Grid card activity drawer toggles.
+ *
+ * @param {string} showLabel Fallback label when collapsed.
+ * @param {string} hideLabel Fallback label when expanded.
+ */
+const initGrid = (showLabel, hideLabel) => {
+    const $wrap = $('#gridflow-wrap.gridflow-grid');
+    if (!$wrap.length) {
+        return;
     }
 
-    // ── Accordion ─────────────────────────────────────────────────────────────
+    $wrap.off('click.gridflow', '.gf-btn-toggle').on('click.gridflow', '.gf-btn-toggle', (event) => {
+        event.stopPropagation();
+        const $btn = $(event.currentTarget);
+        const $card = $btn.closest('.gf-card');
+        const $list = $card.find('.gf-act-list');
+        const $icon = $btn.find('.gf-toggle-icon');
+        const $lbl = $btn.find('.gf-toggle-label');
+        const open = $btn.attr('aria-expanded') === 'true';
 
-    function initAccordion(defaultExpanded) {
-        var $w = $('#gridflow-wrap.gridflow-accordion');
-        if (!$w.length) { return; }
-
-        // Restore per-section saved state from localStorage.
-        $w.find('.gf-acc-item').each(function() {
-            var sid   = $(this).data('sectionid');
-            var $h    = $(this).find('.gf-acc-header');
-            var $p    = $(this).find('.gf-acc-panel');
-            var saved = null;
-            try { saved = localStorage.getItem('gf_s_' + sid); } catch(e) {}
-
-            var shouldOpen = (saved !== null) ? (saved === '1') : defaultExpanded;
-            if (shouldOpen) {
-                $h.attr('aria-expanded', 'true');
-                $p.removeAttr('hidden').show();
-                $h.find('.gf-chevron').css('transform', 'rotate(-180deg)');
-            } else {
-                $h.attr('aria-expanded', 'false');
-                $p.attr('hidden', true).hide();
-                $h.find('.gf-chevron').css('transform', 'rotate(0deg)');
-            }
-        });
-
-        // Click / keyboard toggle.
-        $w.on('click keydown', '.gf-acc-header', function(e) {
-            if (e.type === 'keydown' && e.which !== 13 && e.which !== 32) { return; }
-            e.preventDefault();
-
-            var $h   = $(this);
-            var $p   = $h.next('.gf-acc-panel');
-            var $ic  = $h.find('.gf-chevron');
-            var open = $h.attr('aria-expanded') === 'true';
-
-            $h.attr('aria-expanded', open ? 'false' : 'true');
-            $ic.css('transform', open ? 'rotate(0deg)' : 'rotate(-180deg)');
-
-            if (open) {
-                $p.slideUp(220, function() { $(this).attr('hidden', true); });
-            } else {
-                $p.removeAttr('hidden').hide().slideDown(220);
-            }
-
-            try {
-                var sid = $h.closest('.gf-acc-item').data('sectionid');
-                localStorage.setItem('gf_s_' + sid, open ? '0' : '1');
-            } catch(e) {}
-        });
-
-        // Expand all.
-        $w.on('click', '[data-action="expand-all"]', function() {
-            $w.find('.gf-acc-header').attr('aria-expanded', 'true');
-            $w.find('.gf-chevron').css('transform', 'rotate(-180deg)');
-            $w.find('.gf-acc-panel').removeAttr('hidden').slideDown(200);
-        });
-
-        // Collapse all.
-        $w.on('click', '[data-action="collapse-all"]', function() {
-            $w.find('.gf-acc-header').attr('aria-expanded', 'false');
-            $w.find('.gf-chevron').css('transform', 'rotate(0deg)');
-            $w.find('.gf-acc-panel').slideUp(200, function() {
+        if (open) {
+            $list.slideUp(200, function() {
                 $(this).attr('hidden', true);
             });
-        });
+            $btn.attr('aria-expanded', 'false');
+            $icon.css('transform', 'rotate(0deg)');
+            $lbl.text($btn.data('show') || showLabel);
+        } else {
+            $list.removeAttr('hidden').hide().slideDown(200);
+            $btn.attr('aria-expanded', 'true');
+            $icon.css('transform', 'rotate(-180deg)');
+            $lbl.text($btn.data('hide') || hideLabel);
+        }
+    });
+};
+
+/**
+ * Initialize Accordion expand/collapse interactions and persistence.
+ *
+ * @param {boolean} defaultExpanded Whether sections start expanded when no saved state exists.
+ * @param {number} courseid Current course ID.
+ * @param {number} userid Current user ID.
+ */
+const initAccordion = (defaultExpanded, courseid, userid) => {
+    const $wrap = $('#gridflow-wrap.gridflow-accordion');
+    if (!$wrap.length) {
+        return;
     }
 
-    // ── Public API ────────────────────────────────────────────────────────────
+    // Restore per-section saved state from localStorage.
+    $wrap.find('.gf-acc-item').each(function() {
+        const sid = $(this).data('sectionid');
+        const $header = $(this).find('.gf-acc-header');
+        const $panel = $(this).find('.gf-acc-panel');
+        const saved = readStorage(getStorageKey(userid, courseid, sid));
 
-    return {
-        init: function(opts) {
-            var layout   = parseInt((opts && opts.layout)   || 0, 10);
-            var expanded = parseInt((opts && opts.expanded) || 1, 10) === 1;
-
-            $(document).ready(function() {
-                if (layout === LAYOUT_ACCORDION) {
-                    initAccordion(expanded);
-                } else {
-                    initGrid();
-                }
-            });
+        const shouldOpen = (saved !== null) ? (saved === '1') : defaultExpanded;
+        if (shouldOpen) {
+            $header.attr('aria-expanded', 'true');
+            $panel.removeAttr('hidden').show();
+            $header.find('.gf-chevron').css('transform', 'rotate(-180deg)');
+        } else {
+            $header.attr('aria-expanded', 'false');
+            $panel.attr('hidden', true).hide();
+            $header.find('.gf-chevron').css('transform', 'rotate(0deg)');
         }
-    };
-});
+    });
+
+    // Click and keyboard (Enter / Space) toggle.
+    $wrap.off('click.gridflow keydown.gridflow', '.gf-acc-header')
+        .on('click.gridflow keydown.gridflow', '.gf-acc-header', (event) => {
+            if (event.type === 'keydown' && event.which !== 13 && event.which !== 32) {
+                return;
+            }
+            event.preventDefault();
+
+            const $header = $(event.currentTarget);
+            const $panel = $header.next('.gf-acc-panel');
+            const $icon = $header.find('.gf-chevron');
+            const open = $header.attr('aria-expanded') === 'true';
+
+            $header.attr('aria-expanded', open ? 'false' : 'true');
+            $icon.css('transform', open ? 'rotate(0deg)' : 'rotate(-180deg)');
+
+            if (open) {
+                $panel.slideUp(220, function() {
+                    $(this).attr('hidden', true);
+                });
+            } else {
+                $panel.removeAttr('hidden').hide().slideDown(220);
+            }
+
+            const sid = $header.closest('.gf-acc-item').data('sectionid');
+            writeStorage(getStorageKey(userid, courseid, sid), open ? '0' : '1');
+        });
+
+    // Expand all.
+    $wrap.off('click.gridflow', '[data-action="expand-all"]')
+        .on('click.gridflow', '[data-action="expand-all"]', () => {
+            $wrap.find('.gf-acc-header').attr('aria-expanded', 'true');
+            $wrap.find('.gf-chevron').css('transform', 'rotate(-180deg)');
+            $wrap.find('.gf-acc-panel').removeAttr('hidden').slideDown(200);
+            $wrap.find('.gf-acc-item').each(function() {
+                writeStorage(getStorageKey(userid, courseid, $(this).data('sectionid')), '1');
+            });
+        });
+
+    // Collapse all.
+    $wrap.off('click.gridflow', '[data-action="collapse-all"]')
+        .on('click.gridflow', '[data-action="collapse-all"]', () => {
+            $wrap.find('.gf-acc-header').attr('aria-expanded', 'false');
+            $wrap.find('.gf-chevron').css('transform', 'rotate(0deg)');
+            $wrap.find('.gf-acc-panel').slideUp(200, function() {
+                $(this).attr('hidden', true);
+            });
+            $wrap.find('.gf-acc-item').each(function() {
+                writeStorage(getStorageKey(userid, courseid, $(this).data('sectionid')), '0');
+            });
+        });
+};
+
+/**
+ * Initialize GridFlow view-mode interactions.
+ *
+ * @param {Object} opts Configuration passed from PHP.
+ */
+export const init = async(opts) => {
+    const layout = parseInt((opts && opts.layout) ?? 0, 10);
+    const expanded = parseInt((opts && opts.expanded) ?? 1, 10) === 1;
+    const courseid = parseInt((opts && opts.courseid) ?? 0, 10);
+    const userid = parseInt((opts && opts.userid) ?? 0, 10);
+
+    let showLabel = '';
+    let hideLabel = '';
+    if (layout !== LAYOUT_ACCORDION) {
+        try {
+            [showLabel, hideLabel] = await Promise.all([
+                getString('viewactivity', 'format_gridflow'),
+                getString('hideactivities', 'format_gridflow'),
+            ]);
+        } catch {
+            // Templates already supply data-show and data-hide attributes.
+        }
+    }
+
+    $(document).ready(() => {
+        if (layout === LAYOUT_ACCORDION) {
+            initAccordion(expanded, courseid, userid);
+        } else {
+            initGrid(showLabel, hideLabel);
+        }
+    });
+};
