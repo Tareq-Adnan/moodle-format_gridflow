@@ -18,15 +18,15 @@
  * GridFlow Course Format - Admin settings.
  *
  * @package    format_gridflow
- * @copyright  2026 GridFlow
+ * @copyright  2026 Tarekul Islam <adnantareq2@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
 
 // Constants may not be loaded yet when settings.php is included independently.
-defined('GRIDFLOW_LAYOUT_GRID') || define('GRIDFLOW_LAYOUT_GRID', 0);
-defined('GRIDFLOW_LAYOUT_ACCORDION') || define('GRIDFLOW_LAYOUT_ACCORDION', 1);
+defined('FORMAT_GRIDFLOW_LAYOUT_GRID') || define('FORMAT_GRIDFLOW_LAYOUT_GRID', 0);
+defined('FORMAT_GRIDFLOW_LAYOUT_ACCORDION') || define('FORMAT_GRIDFLOW_LAYOUT_ACCORDION', 1);
 
 if ($ADMIN->fulltree) {
     // Default layout.
@@ -34,10 +34,10 @@ if ($ADMIN->fulltree) {
         'format_gridflow/defaultlayout',
         get_string('defaultlayout', 'format_gridflow'),
         get_string('defaultlayout_desc', 'format_gridflow'),
-        GRIDFLOW_LAYOUT_GRID,
+        FORMAT_GRIDFLOW_LAYOUT_GRID,
         [
-            GRIDFLOW_LAYOUT_GRID => get_string('gridflow_layout_grid', 'format_gridflow'),
-            GRIDFLOW_LAYOUT_ACCORDION => get_string('gridflow_layout_accordion', 'format_gridflow'),
+            FORMAT_GRIDFLOW_LAYOUT_GRID => get_string('gridflow_layout_grid', 'format_gridflow'),
+            FORMAT_GRIDFLOW_LAYOUT_ACCORDION => get_string('gridflow_layout_accordion', 'format_gridflow'),
         ]
     ));
 

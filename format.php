@@ -23,7 +23,7 @@
  *   3. EDITING OFF              -> Custom card/accordion overview
  *
  * @package    format_gridflow
- * @copyright  2026 GridFlow
+ * @copyright  2026 Tarekul Islam <adnantareq2@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -37,7 +37,7 @@ $course = $format->get_course();
 $modinfo = get_fast_modinfo($course);
 $renderer = $PAGE->get_renderer('format_gridflow');
 $settings = $format->get_settings();
-$layout = (int)($settings['gridflowlayout'] ?? GRIDFLOW_LAYOUT_GRID);
+$layout = (int)($settings['gridflowlayout'] ?? FORMAT_GRIDFLOW_LAYOUT_GRID);
 
 // Get requested section number (0 = show all).
 $displaysection = max(0, optional_param('section', 0, PARAM_INT));

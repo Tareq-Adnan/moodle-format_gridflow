@@ -22,7 +22,7 @@
  * drag-drop, reactive state) intact.
  *
  * @package    format_gridflow
- * @copyright  2026 GridFlow
+ * @copyright  2026 Tarekul Islam <adnantareq2@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -31,8 +31,8 @@ namespace format_gridflow\output\courseformat;
 defined('MOODLE_INTERNAL') || die();
 
 // Constants may not be loaded yet when this class is autoloaded independently.
-defined('GRIDFLOW_LAYOUT_GRID') || define('GRIDFLOW_LAYOUT_GRID', 0);
-defined('GRIDFLOW_LAYOUT_ACCORDION') || define('GRIDFLOW_LAYOUT_ACCORDION', 1);
+defined('FORMAT_GRIDFLOW_LAYOUT_GRID') || define('FORMAT_GRIDFLOW_LAYOUT_GRID', 0);
+defined('FORMAT_GRIDFLOW_LAYOUT_ACCORDION') || define('FORMAT_GRIDFLOW_LAYOUT_ACCORDION', 1);
 
 use core_courseformat\output\local\content as content_base;
 use renderer_base;
@@ -41,7 +41,7 @@ use renderer_base;
  * Content output class for GridFlow format.
  *
  * @package    format_gridflow
- * @copyright  2026 GridFlow
+ * @copyright  2026 Tarekul Islam <adnantareq2@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class content extends content_base {
@@ -60,21 +60,21 @@ class content extends content_base {
         $data = parent::export_for_template($output);
 
         $settings = $this->format->get_settings();
-        $layout = (int)($settings['gridflowlayout'] ?? GRIDFLOW_LAYOUT_GRID);
+        $layout = (int)($settings['gridflowlayout'] ?? FORMAT_GRIDFLOW_LAYOUT_GRID);
         $gridcols = max(1, (int)($settings['gridcolumns'] ?? 3));
         $cardstyle = (int)($settings['sectioncardstyle'] ?? 0);
         $expanded = (int)($settings['defaultsectionexpanded'] ?? 1);
         $accstyle = (int)($settings['accordionheaderstyle'] ?? 0);
 
         $data->gridflow_layout = $layout;
-        $data->gridflow_isgrid = ($layout === GRIDFLOW_LAYOUT_GRID);
-        $data->gridflow_isaccordion = ($layout === GRIDFLOW_LAYOUT_ACCORDION);
+        $data->gridflow_isgrid = ($layout === FORMAT_GRIDFLOW_LAYOUT_GRID);
+        $data->gridflow_isaccordion = ($layout === FORMAT_GRIDFLOW_LAYOUT_ACCORDION);
         $data->gridflow_gridcols = $gridcols;
         $data->gridflow_colclass = 'col-md-' . (int)(12 / $gridcols);
         $data->gridflow_cardstyle = $cardstyle;
         $data->gridflow_cardstyleclass = 'cardstyle-' . $cardstyle;
         $data->gridflow_expanded = $expanded;
-        $data->gridflow_layoutclass = ($layout === GRIDFLOW_LAYOUT_ACCORDION)
+        $data->gridflow_layoutclass = ($layout === FORMAT_GRIDFLOW_LAYOUT_ACCORDION)
             ? 'gridflow-accordion'
             : 'gridflow-grid';
         $data->showcoursecontentsheading = !empty($settings['showcoursecontentsheading']);
