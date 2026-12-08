@@ -279,7 +279,7 @@ class format_gridflow extends core_courseformat\base {
                 'type' => PARAM_INT,
             ],
             'summarytruncatelength' => [
-                'default' => max(20, self::get_int_config('defaultsummarytruncatelength', 120)),
+                'default' => max(0, self::get_int_config('defaultsummarytruncatelength', 120)),
                 'type' => PARAM_INT,
             ],
             'hidegeneralsectionwhenempty' => [

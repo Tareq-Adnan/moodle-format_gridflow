@@ -37,6 +37,56 @@
 }}
 <div id="gridflow-wrap" class="gridflow gridflow-grid {{cardstyleclass}}">
 
+    {{! Clean top overview (segmented progress bar + teacher) }}
+    {{#showheader}}
+    <div class="gf-clean-top">
+        <div class="gf-clean-top-row">
+            {{#showprogress}}
+            <div class="gf-clean-prog-head" role="status">
+                <span class="gf-clean-pct">{{progresspercent}}%</span>
+                <span class="gf-clean-sub">
+                    {{#str}}courseprogresstitle, format_gridflow{{/str}}{{#hastrackableprogress}} · {{{progressactivitieslabel}}}{{/hastrackableprogress}}
+                </span>
+            </div>
+            {{/showprogress}}
+            {{#showteacher}}
+            <div class="gf-teachers">
+                {{#teachers}}
+                <span class="gf-teacher">{{{picture}}}<span class="gf-teacher-name">{{fullname}}</span></span>
+                {{/teachers}}
+            </div>
+            {{/showteacher}}
+        </div>
+        {{#showprogress}}
+        {{#hasprogresssegments}}
+        <div class="gf-seg-bar" role="group" aria-label="{{#str}}jumpsectionbar, format_gridflow{{/str}}">
+            {{#progresssegments}}
+            <button type="button"
+                    class="gf-seg {{#isallcompleted}}is-done{{/isallcompleted}}"
+                    data-seg-sectionid="{{id}}"
+                    title="{{segmenttitle}}"
+                    aria-label="{{segmentarialabel}}"><i style="width:{{sectionprogress}}%"></i></button>
+            {{/progresssegments}}
+        </div>
+        <div class="gf-seg-legend">
+            <span>{{#str}}jumpsectionhint, format_gridflow{{/str}}</span>
+            <span class="gf-legend-dots">
+                <span class="gf-legend-item"><i class="gf-dot gf-dot-done" aria-hidden="true"></i>{{#str}}completed, format_gridflow{{/str}}</span>
+                <span class="gf-legend-item"><i class="gf-dot gf-dot-prog" aria-hidden="true"></i>{{#str}}inprogress, format_gridflow{{/str}}</span>
+                <span class="gf-legend-item"><i class="gf-dot gf-dot-todo" aria-hidden="true"></i>{{#str}}remaining, format_gridflow{{/str}}</span>
+            </span>
+        </div>
+        {{/hasprogresssegments}}
+        {{^hasprogresssegments}}
+        <div class="gf-progress-track" role="progressbar"
+             aria-valuenow="{{progresspercent}}" aria-valuemin="0" aria-valuemax="100">
+            <div class="gf-progress-fill" style="width:{{progresspercent}}%"></div>
+        </div>
+        {{/hasprogresssegments}}
+        {{/showprogress}}
+    </div>
+    {{/showheader}}
+
     {{! General section (section 0) — full width, activities always shown }}
     {{#hasgeneralsection}}
     {{#generalsection}}
@@ -78,6 +128,11 @@
             {{/islabel}}
         </div>
         {{/activities}}
+        {{/hasactivities}}
+        {{^hasactivities}}
+        {{^hassummary}}
+        <p class="gf-empty">{{#str}}noactivities, format_gridflow{{/str}}</p>
+        {{/hassummary}}
         {{/hasactivities}}
     </div>
     {{/generalsection}}
@@ -123,6 +178,10 @@
                         {{/hidden}}
                         {{/isallcompleted}}
                     </div>
+
+                    {{#hassummaryshort}}
+                    <p class="gf-card-summary">{{summaryshort}}</p>
+                    {{/hassummaryshort}}
 
                     {{#hasavailableinfo}}
                     <div class="gf-availability">{{{availableinfo}}}</div>

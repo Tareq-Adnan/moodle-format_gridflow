@@ -77,13 +77,13 @@ class activity_builder {
     }
 
     /**
-     * Calculate overall course completion percentage.
+     * Calculate overall course completion counts and percentage.
      *
-     * @return int Percentage 0-100.
+     * @return array{percent: int, done: int, total: int}
      */
-    public function calculate_overall_progress(): int {
+    public function get_overall_progress_counts(): array {
         if (!$this->completion->is_enabled()) {
-            return 0;
+            return ['percent' => 0, 'done' => 0, 'total' => 0];
         }
         $total = 0;
         $done = 0;
@@ -95,7 +95,17 @@ class activity_builder {
                 }
             }
         }
-        return ($total > 0) ? (int)round(($done / $total) * 100) : 0;
+        $percent = ($total > 0) ? (int)round(($done / $total) * 100) : 0;
+        return ['percent' => $percent, 'done' => $done, 'total' => $total];
+    }
+
+    /**
+     * Calculate overall course completion percentage.
+     *
+     * @return int Percentage 0-100.
+     */
+    public function calculate_overall_progress(): int {
+        return $this->get_overall_progress_counts()['percent'];
     }
 
     /**

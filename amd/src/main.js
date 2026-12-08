@@ -32,6 +32,16 @@ import {getString} from 'core/str';
 const LAYOUT_ACCORDION = 1;
 
 /**
+ * Scroll a target element into view while honoring prefers-reduced-motion.
+ *
+ * @param {HTMLElement} element Target DOM element.
+ */
+const scrollElementIntoView = (element) => {
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    element.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'center'});
+};
+
+/**
  * Build a scoped localStorage key for accordion section state.
  *
  * @param {number} userid Current user ID.
@@ -187,6 +197,19 @@ const initGrid = (showLabel, hideLabel) => {
         $tray.removeAttr('hidden').hide().slideDown(180);
     });
 
+    $wrap.off('click.gridflow', '.gf-seg').on('click.gridflow', '.gf-seg', (event) => {
+        const sid = $(event.currentTarget).data('segSectionid');
+        const $card = $grid.find(`.gf-card[data-sectionid="${sid}"]`);
+        if (!$card.length) {
+            return;
+        }
+        const $btn = $card.find('.gf-btn-toggle');
+        if ($btn.length && (!$activeCard || $activeCard[0] !== $card[0])) {
+            $btn.trigger('click');
+        }
+        scrollElementIntoView($card[0]);
+    });
+
     $wrap.off('click.gridflow', '.gf-tray-close').on('click.gridflow', '.gf-tray-close', () => {
         closeTray(true);
     });
@@ -226,12 +249,14 @@ const initAccordion = (defaultExpanded, courseid, userid) => {
 
     // Restore per-section saved state from localStorage.
     $wrap.find('.gf-acc-item').each(function() {
-        const sid = $(this).data('sectionid');
-        const $header = $(this).find('.gf-acc-header');
-        const $panel = $(this).find('.gf-acc-panel');
+        const $item = $(this);
+        const sid = $item.data('sectionid');
+        const $header = $item.find('.gf-acc-header');
+        const $panel = $item.find('.gf-acc-panel');
         const saved = readStorage(getStorageKey(userid, courseid, sid));
 
         const shouldOpen = (saved !== null) ? (saved === '1') : defaultExpanded;
+        $item.toggleClass('is-open', shouldOpen);
         if (shouldOpen) {
             $header.attr('aria-expanded', 'true');
             $panel.removeAttr('hidden').show();
@@ -252,10 +277,12 @@ const initAccordion = (defaultExpanded, courseid, userid) => {
             event.preventDefault();
 
             const $header = $(event.currentTarget);
+            const $item = $header.closest('.gf-acc-item');
             const $panel = $header.next('.gf-acc-panel');
             const $icon = $header.find('.gf-chevron');
             const open = $header.attr('aria-expanded') === 'true';
 
+            $item.toggleClass('is-open', !open);
             $header.attr('aria-expanded', open ? 'false' : 'true');
             $icon.css('transform', open ? 'rotate(0deg)' : 'rotate(-180deg)');
 
@@ -267,13 +294,34 @@ const initAccordion = (defaultExpanded, courseid, userid) => {
                 $panel.removeAttr('hidden').hide().slideDown(220);
             }
 
-            const sid = $header.closest('.gf-acc-item').data('sectionid');
+            const sid = $item.data('sectionid');
             writeStorage(getStorageKey(userid, courseid, sid), open ? '0' : '1');
+        });
+
+    // Segmented progress bar jump-to-section.
+    $wrap.off('click.gridflow', '.gf-seg')
+        .on('click.gridflow', '.gf-seg', (event) => {
+            const sid = $(event.currentTarget).data('segSectionid');
+            const $item = $wrap.find(`.gf-acc-item[data-sectionid="${sid}"]`);
+            if (!$item.length) {
+                return;
+            }
+            const $header = $item.find('.gf-acc-header');
+            const $panel = $header.next('.gf-acc-panel');
+            if ($header.attr('aria-expanded') !== 'true') {
+                $item.addClass('is-open');
+                $header.attr('aria-expanded', 'true');
+                $header.find('.gf-chevron').css('transform', 'rotate(-180deg)');
+                $panel.removeAttr('hidden').hide().slideDown(220);
+                writeStorage(getStorageKey(userid, courseid, sid), '1');
+            }
+            scrollElementIntoView($item[0]);
         });
 
     // Expand all.
     $wrap.off('click.gridflow', '[data-action="expand-all"]')
         .on('click.gridflow', '[data-action="expand-all"]', () => {
+            $wrap.find('.gf-acc-item').addClass('is-open');
             $wrap.find('.gf-acc-header').attr('aria-expanded', 'true');
             $wrap.find('.gf-chevron').css('transform', 'rotate(-180deg)');
             $wrap.find('.gf-acc-panel').removeAttr('hidden').slideDown(200);
@@ -285,6 +333,7 @@ const initAccordion = (defaultExpanded, courseid, userid) => {
     // Collapse all.
     $wrap.off('click.gridflow', '[data-action="collapse-all"]')
         .on('click.gridflow', '[data-action="collapse-all"]', () => {
+            $wrap.find('.gf-acc-item').removeClass('is-open');
             $wrap.find('.gf-acc-header').attr('aria-expanded', 'false');
             $wrap.find('.gf-chevron').css('transform', 'rotate(0deg)');
             $wrap.find('.gf-acc-panel').slideUp(200, function() {

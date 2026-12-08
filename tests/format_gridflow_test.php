@@ -119,6 +119,7 @@ final class format_gridflow_test extends \advanced_testcase {
         set_config('hidegeneralsectionwhenempty', 1, 'format_gridflow');
         set_config('defaultshowcoursecontentsheading', 0, 'format_gridflow');
         set_config('defaultaccordionheaderstyle', 2, 'format_gridflow');
+        set_config('defaultsummarytruncatelength', 0, 'format_gridflow');
 
         $course = $this->getDataGenerator()->create_course(['format' => 'gridflow']);
         $format = course_get_format($course);
@@ -131,6 +132,7 @@ final class format_gridflow_test extends \advanced_testcase {
         $this->assertSame(1, $opts['hidegeneralsectionwhenempty']['default']);
         $this->assertSame(0, $opts['showcoursecontentsheading']['default']);
         $this->assertSame(2, $opts['accordionheaderstyle']['default']);
+        $this->assertSame(0, $opts['summarytruncatelength']['default']);
     }
 
     /**
@@ -216,9 +218,15 @@ final class format_gridflow_test extends \advanced_testcase {
         $this->assertStringContainsString('gf-general gf-cols-4', $customgrid);
         $this->assertStringContainsString('gf-grid gf-cols-4', $customgrid);
 
-        // Accordion overview applies accstyle-2 class and rewrites @@PLUGINFILE@@.
+        // Accordion overview applies Clean Variant markup, accstyle-2 class, and rewrites @@PLUGINFILE@@.
         $acchtml = $renderer->render_gridflow($course, $settings, GRIDFLOW_LAYOUT_ACCORDION);
         $this->assertStringContainsString('accstyle-2', $acchtml);
+        $this->assertStringContainsString('gf-clean-top', $acchtml);
+        $this->assertStringContainsString('gf-seg-bar', $acchtml);
+        $this->assertStringContainsString('gf-general-label', $acchtml);
+        $this->assertStringContainsString('<span class="gf-num">01</span>', $acchtml);
+        $this->assertStringContainsString('gf-open-link', $acchtml);
+        $this->assertStringContainsString('gf-text-action', $acchtml);
         $this->assertStringNotContainsString('@@PLUGINFILE@@', $acchtml);
         $this->assertStringContainsString('pluginfile.php', $acchtml);
 
@@ -283,5 +291,96 @@ final class format_gridflow_test extends \advanced_testcase {
         $this->assertStringContainsString('Student Q&amp;A', $singlehtml);
         $this->assertStringContainsString('APIs &amp; Testing', $singlehtml);
         $this->assertStringNotContainsString('&amp;amp;', $singlehtml);
+    }
+
+    /**
+     * Test all course format options work across both Grid and Accordion layouts.
+     *
+     * @return void
+     */
+    public function test_course_format_options_behavior_in_both_layouts(): void {
+        global $DB, $PAGE;
+        $this->resetAfterTest(true);
+
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course([
+            'numsections' => 2,
+            'format' => 'gridflow',
+            'hiddensections' => 0,
+            'showprogressbar' => 1,
+            'showteacherinfo' => 1,
+            'showcoursecontentsheading' => 1,
+            'defaultsectionexpanded' => 0,
+            'summarytruncatelength' => 20,
+            'accordionheaderstyle' => 1,
+            'sectioncardstyle' => 1,
+            'gridcolumns' => 2,
+        ], ['createsections' => true]);
+
+        $teacher = $generator->create_user(['firstname' => 'Ada', 'lastname' => 'Lovelace']);
+        $student = $generator->create_user();
+        $generator->enrol_user($teacher->id, $course->id, 'editingteacher');
+        $generator->enrol_user($student->id, $course->id, 'student');
+
+        $sec1 = $DB->get_record('course_sections', ['course' => $course->id, 'section' => 1], '*', MUST_EXIST);
+        $sec1->summary = '<p>A very long section summary that should be truncated cleanly at twenty chars.</p>';
+        $sec1->summaryformat = FORMAT_HTML;
+        $DB->update_record('course_sections', $sec1);
+
+        $sec2 = $DB->get_record('course_sections', ['course' => $course->id, 'section' => 2], '*', MUST_EXIST);
+        $sec2->visible = 0;
+        $DB->update_record('course_sections', $sec2);
+
+        $generator->create_module('page', ['course' => $course->id, 'section' => 1, 'name' => 'Visible Lesson']);
+        $generator->create_module('page', ['course' => $course->id, 'section' => 2, 'name' => 'Secret Hidden Lesson']);
+        rebuild_course_cache($course->id, true);
+
+        $this->setUser($student);
+        $PAGE = new \moodle_page();
+        $PAGE->set_course($course);
+        $PAGE->set_url('/course/view.php', ['id' => $course->id]);
+        $renderer = $PAGE->get_renderer('format_gridflow');
+        $format = course_get_format($course);
+        $settings = $format->get_settings();
+
+        // Both layouts render progress bar, teacher info, heading, and truncated summary,
+        // while keeping hidden section activities invisible to students when hiddensections=0.
+        foreach ([GRIDFLOW_LAYOUT_GRID, GRIDFLOW_LAYOUT_ACCORDION] as $layout) {
+            $html = $renderer->render_gridflow($course, $settings, $layout);
+            $this->assertStringContainsString('gf-clean-top', $html);
+            $this->assertStringContainsString('gf-seg-bar', $html);
+            $this->assertStringContainsString('Ada Lovelace', $html);
+            $this->assertStringContainsString('Course contents', $html);
+            $this->assertStringContainsString('A very long section …', $html);
+            $this->assertStringNotContainsString('twenty chars', $html);
+            $this->assertStringContainsString('Hidden', $html);
+            $this->assertStringNotContainsString('Secret Hidden Lesson', $html);
+        }
+
+        $gridhtml = $renderer->render_gridflow($course, $settings, GRIDFLOW_LAYOUT_GRID);
+        $this->assertStringContainsString('cardstyle-1', $gridhtml);
+        $this->assertStringContainsString('gf-cols-2', $gridhtml);
+
+        $acchtml = $renderer->render_gridflow($course, $settings, GRIDFLOW_LAYOUT_ACCORDION);
+        $this->assertStringContainsString('accstyle-1', $acchtml);
+        $this->assertStringContainsString('aria-expanded="false"', $acchtml);
+
+        // Turning off header/heading options and setting summarytruncatelength=0 updates both layouts.
+        $disabled = array_merge($settings, [
+            'showprogressbar' => 0,
+            'showteacherinfo' => 0,
+            'showcoursecontentsheading' => 0,
+            'defaultsectionexpanded' => 1,
+            'summarytruncatelength' => 0,
+        ]);
+        foreach ([GRIDFLOW_LAYOUT_GRID, GRIDFLOW_LAYOUT_ACCORDION] as $layout) {
+            $html = $renderer->render_gridflow($course, $disabled, $layout);
+            $this->assertStringNotContainsString('gf-clean-top', $html);
+            $this->assertStringNotContainsString('Ada Lovelace', $html);
+            $this->assertStringNotContainsString('gf-course-contents', $html);
+            $this->assertStringContainsString('truncated cleanly at twenty chars.', $html);
+        }
+        $expandedacc = $renderer->render_gridflow($course, $disabled, GRIDFLOW_LAYOUT_ACCORDION);
+        $this->assertStringContainsString('aria-expanded="true"', $expandedacc);
     }
 }

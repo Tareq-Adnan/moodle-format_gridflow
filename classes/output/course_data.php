@@ -136,7 +136,10 @@ class course_data {
         renderer_base $output
     ): array {
         $showprogress = !empty($settings['showprogressbar']);
-        $progresspercent = $showprogress ? $this->activities->calculate_overall_progress() : 0;
+        $overallprogress = $showprogress
+            ? $this->activities->get_overall_progress_counts()
+            : ['percent' => 0, 'done' => 0, 'total' => 0];
+        $progresspercent = $overallprogress['percent'];
 
         $showteacher = !empty($settings['showteacherinfo']);
         $teachers = $showteacher ? $this->get_course_teachers($output) : [];
@@ -152,6 +155,8 @@ class course_data {
         $baseurl = new moodle_url('/course/view.php', ['id' => $this->course->id]);
         $pagingbar = new paging_bar($total, $safeindex, $limit, $baseurl);
 
+        $progresssegments = $this->build_progress_segments($cards);
+
         return [
             'courseid' => $this->course->id,
             'gridcols' => $gridcols,
@@ -160,6 +165,15 @@ class course_data {
             'gridflow_accstyleclass' => 'accstyle-' . (int)($settings['accordionheaderstyle'] ?? 0),
             'showprogress' => $showprogress,
             'progresspercent' => $progresspercent,
+            'progressdone' => $overallprogress['done'],
+            'progresstotal' => $overallprogress['total'],
+            'hastrackableprogress' => ($overallprogress['total'] > 0),
+            'progressactivitieslabel' => get_string('ofactivities', 'format_gridflow', (object)[
+                'done' => '<strong>' . $overallprogress['done'] . '</strong>',
+                'total' => '<strong>' . $overallprogress['total'] . '</strong>',
+            ]),
+            'progresssegments' => $progresssegments,
+            'hasprogresssegments' => !empty($progresssegments),
             'showteacher' => ($showteacher && !empty($teachers)),
             'teachers' => array_values($teachers),
             'showheader' => ($showprogress || ($showteacher && !empty($teachers))),
@@ -177,6 +191,37 @@ class course_data {
             'pagingbar' => $output->render($pagingbar),
             'showcoursecontentsheading' => !empty($settings['showcoursecontentsheading']),
         ];
+    }
+
+    /**
+     * Build non-hidden section progress segments for the Clean Variant header bar.
+     *
+     * @param array $cards Built section card contexts for the active page.
+     * @return array
+     */
+    protected function build_progress_segments(array $cards): array {
+        $segments = [];
+        foreach ($cards as $card) {
+            if (!empty($card['hidden'])) {
+                continue;
+            }
+            $secnum = get_string('sectionname', 'format_gridflow') . ' ' . $card['indexpadded'];
+            $plainname = html_entity_decode(strip_tags((string)$card['title']), ENT_QUOTES, 'UTF-8');
+            $segments[] = [
+                'id' => $card['id'],
+                'index' => $card['index'],
+                'sectionprogress' => $card['sectionprogress'],
+                'isallcompleted' => $card['isallcompleted'],
+                'segmenttitle' => $secnum . ' · ' . $plainname . ' ('
+                    . $card['completedactivities'] . '/' . $card['totalactivities'] . ')',
+                'segmentarialabel' => get_string('jumpsectionlabel', 'format_gridflow', (object)[
+                    'title' => $plainname,
+                    'done' => $card['completedactivities'],
+                    'total' => $card['totalactivities'],
+                ]),
+            ];
+        }
+        return $segments;
     }
 
     /**
@@ -325,18 +370,23 @@ class course_data {
 
         $formatted = $this->format_section_summary($info);
         $summarytext = trim(strip_tags($formatted));
-        $activities = $this->activities->get_section_activities($num);
+        $summaryshort = $this->truncate_summary($summarytext, $trunclen);
+        $canseeactivities = ($info->uservisible || has_capability('moodle/course:viewhiddensections', $this->context));
+        $activities = $canseeactivities ? $this->activities->get_section_activities($num) : [];
         $totalacts = count($activities);
         $completedacts = count(array_filter($activities, fn($act) => $act['completed']));
         $availinfo = $this->get_section_availability($info);
 
         return [
             'index' => $num,
+            'indexpadded' => str_pad((string)$num, 2, '0', STR_PAD_LEFT),
             'id' => $info->id,
             'title' => $this->format->get_section_name($info),
             'summary' => $formatted,
             'summarytext' => $summarytext,
-            'summaryshort' => $this->truncate_summary($summarytext, $trunclen),
+            'summaryshort' => $summaryshort,
+            'hassummaryshort' => ($summaryshort !== ''),
+            'usesummaryshort' => ($trunclen > 0 && $summaryshort !== ''),
             'hassummary' => $this->has_visible_content($formatted),
             'availableinfo' => $availinfo,
             'hasavailableinfo' => ($availinfo !== ''),
@@ -352,6 +402,9 @@ class course_data {
                 : '',
             'completedoutof' => ($totalacts > 0)
                 ? get_string('completedoutof', 'format_gridflow', (object)['done' => $completedacts, 'total' => $totalacts])
+                : '',
+            'completedoutofshort' => ($totalacts > 0)
+                ? get_string('ndoneof', 'format_gridflow', (object)['done' => $completedacts, 'total' => $totalacts])
                 : '',
             'activityinfostring' => $this->activities->build_type_summary($activities),
             'sectionprogress' => ($totalacts > 0) ? (int)round(($completedacts / $totalacts) * 100) : 0,
