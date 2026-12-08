@@ -22,14 +22,13 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die;
+defined('MOODLE_INTERNAL') || die();
 
 // Constants may not be loaded yet when settings.php is included independently.
-defined('GRIDFLOW_LAYOUT_GRID')      || define('GRIDFLOW_LAYOUT_GRID',      0);
+defined('GRIDFLOW_LAYOUT_GRID') || define('GRIDFLOW_LAYOUT_GRID', 0);
 defined('GRIDFLOW_LAYOUT_ACCORDION') || define('GRIDFLOW_LAYOUT_ACCORDION', 1);
 
 if ($ADMIN->fulltree) {
-
     // Default layout.
     $settings->add(new admin_setting_configselect(
         'format_gridflow/defaultlayout',
@@ -37,7 +36,7 @@ if ($ADMIN->fulltree) {
         get_string('defaultlayout_desc', 'format_gridflow'),
         GRIDFLOW_LAYOUT_GRID,
         [
-            GRIDFLOW_LAYOUT_GRID      => get_string('gridflow_layout_grid', 'format_gridflow'),
+            GRIDFLOW_LAYOUT_GRID => get_string('gridflow_layout_grid', 'format_gridflow'),
             GRIDFLOW_LAYOUT_ACCORDION => get_string('gridflow_layout_accordion', 'format_gridflow'),
         ]
     ));

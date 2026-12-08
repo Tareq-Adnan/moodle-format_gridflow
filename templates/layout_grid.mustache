@@ -1,163 +1,278 @@
 {{!
-@template format_gridflow/layout_grid
+    This file is part of Moodle - http://moodle.org/
 
-Grid card layout — view mode only.
-General section (0): activities always visible inline.
-Section cards: activities hidden, revealed by toggle button.
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 }}
+{{!
+    @template format_gridflow/layout_grid
 
+    Grid card layout — view mode only.
+    General section (0): activities always visible inline.
+    Section cards: activities hidden, revealed by toggle button.
 
+    Example context (json):
+    {
+        "courseid": 2,
+        "gridcols": 3,
+        "cardstyleclass": "cardstyle-0",
+        "colclass": "col-lg-4 col-md-6 col-12",
+        "showheader": true,
+        "showprogress": true,
+        "progresspercent": 50,
+        "hastrackableprogress": true,
+        "progressactivitieslabel": "5 of 10 activities",
+        "hasprogresssegments": false,
+        "progresssegments": [],
+        "showteacher": false,
+        "teachers": [],
+        "showcoursecontentsheading": true,
+        "sectionnum": 2,
+        "sectioncountlabel": "2 sections",
+        "hasgeneralsection": false,
+        "hassections": true,
+        "sections": []
+    }
+}}
 <div id="gridflow-wrap" class="gridflow gridflow-grid {{cardstyleclass}}">
 
-    {{! ─── Header: teachers + overall progress ─────────────────────────── }}
-    {{#showprogress}}
-    <!-- <div class="gf-header">
-        {{#showteacher}}
-        <div class="gf-teachers">
-            {{#teachers}}
-            <span class="gf-teacher">
-                {{{picture}}}
-                <span class="gf-teacher-name">{{fullname}}</span>
+    {{! Clean top overview (segmented progress bar + teacher) }}
+    {{#showheader}}
+    <div class="gf-clean-top">
+        <div class="gf-clean-top-row">
+            {{#showprogress}}
+            <div class="gf-clean-prog-head" role="status">
+                <span class="gf-clean-pct">{{progresspercent}}%</span>
+                <span class="gf-clean-sub">
+                    {{#str}}courseprogresstitle, format_gridflow{{/str}}{{#hastrackableprogress}} · {{{progressactivitieslabel}}}{{/hastrackableprogress}}
+                </span>
+            </div>
+            {{/showprogress}}
+            {{#showteacher}}
+            <div class="gf-teachers">
+                {{#teachers}}
+                <span class="gf-teacher">{{{picture}}}<span class="gf-teacher-name">{{fullname}}</span></span>
+                {{/teachers}}
+            </div>
+            {{/showteacher}}
+        </div>
+        {{#showprogress}}
+        {{#hasprogresssegments}}
+        <div class="gf-seg-bar" role="group" aria-label="{{#str}}jumpsectionbar, format_gridflow{{/str}}">
+            {{#progresssegments}}
+            <button type="button"
+                    class="gf-seg {{#isallcompleted}}is-done{{/isallcompleted}}"
+                    data-seg-sectionid="{{id}}"
+                    title="{{segmenttitle}}"
+                    aria-label="{{segmentarialabel}}"><i style="width:{{sectionprogress}}%"></i></button>
+            {{/progresssegments}}
+        </div>
+        <div class="gf-seg-legend">
+            <span>{{#str}}jumpsectionhint, format_gridflow{{/str}}</span>
+            <span class="gf-legend-dots">
+                <span class="gf-legend-item"><i class="gf-dot gf-dot-done" aria-hidden="true"></i>{{#str}}completed, format_gridflow{{/str}}</span>
+                <span class="gf-legend-item"><i class="gf-dot gf-dot-prog" aria-hidden="true"></i>{{#str}}inprogress, format_gridflow{{/str}}</span>
+                <span class="gf-legend-item"><i class="gf-dot gf-dot-todo" aria-hidden="true"></i>{{#str}}remaining, format_gridflow{{/str}}</span>
             </span>
-            {{/teachers}}
         </div>
-        {{/showteacher}}
-        <div class="gf-progress-wrap">
-            <div class="gf-progress-label">
-                {{#str}}courseprogresstitle,format_gridflow{{/str}}
-                <strong>{{progresspercent}}%</strong>
-            </div>
-            <div class="gf-progress-track" role="progressbar" aria-valuenow="{{progresspercent}}" aria-valuemin="0"
-                aria-valuemax="100">
-                <div class="gf-progress-fill" style="width:{{progresspercent}}%"></div>
-            </div>
+        {{/hasprogresssegments}}
+        {{^hasprogresssegments}}
+        <div class="gf-progress-track" role="progressbar"
+             aria-valuenow="{{progresspercent}}" aria-valuemin="0" aria-valuemax="100">
+            <div class="gf-progress-fill" style="width:{{progresspercent}}%"></div>
         </div>
-    </div> -->
-    {{/showprogress}}
+        {{/hasprogresssegments}}
+        {{/showprogress}}
+    </div>
+    {{/showheader}}
 
-    {{! ─── General section (section 0) — full width, activities always shown ── }}
+    {{! General section (section 0) — full width, activities always shown }}
     {{#hasgeneralsection}}
     {{#generalsection}}
     {{#hassummary}}
-    <div class="gf-general-summary">{{{summary}}}</div>{{/hassummary}}
-    <div class="gf-general {{#hidden}}gf-hidden{{/hidden}}">
-
+    <div class="gf-general-summary">{{{summary}}}</div>
+    {{/hassummary}}
+    <div class="gf-general gf-cols-{{gridcols}} {{#hidden}}gf-hidden{{/hidden}}">
         {{#hasactivities}}
-
         {{#activities}}
-        <div class="gf-activity {{#completed}}is-done{{/completed}} {{#hidden}}is-hidden{{/hidden}}">
-
+        <div class="gf-activity {{#completed}}is-done{{/completed}} {{#hidden}}is-hidden{{/hidden}} {{#islabel}}gf-activity-label{{/islabel}}">
+            {{#islabel}}
+            <div class="gf-label-content">{{{description}}}</div>
+            {{/islabel}}
+            {{^islabel}}
+            {{#hasurl}}
             <a href="{{url}}" class="gf-act-link">
-                <div class="activity-icon activityiconcontainer smaller {{purpose}} mb-3"
-                    style="margin-right: 0 !important;">
+                <div class="activity-icon activityiconcontainer smaller {{purpose}} gf-icon-box mb-3">
                     {{#iconurl}}<img class="activityicon" src="{{iconurl}}" alt="" aria-hidden="true">{{/iconurl}}
                 </div>
-
-                <span>{{title}}</span>
+                <span>{{{title}}}</span>
                 {{#hascompletion}}
-                <span class="gf-check {{#completed}}gf-done{{/completed}}">
+                <span class="gf-check {{#completed}}gf-done{{/completed}}" aria-hidden="true">
                     {{#completed}}✓{{/completed}}{{^completed}}○{{/completed}}
                 </span>
                 {{/hascompletion}}
             </a>
+            {{/hasurl}}
+            {{^hasurl}}
+            <div class="gf-act-link gf-act-restricted">
+                <div class="activity-icon activityiconcontainer smaller {{purpose}} gf-icon-box mb-3">
+                    {{#iconurl}}<img class="activityicon" src="{{iconurl}}" alt="" aria-hidden="true">{{/iconurl}}
+                </div>
+                <span>{{{title}}}</span>
+                {{#hasavailableinfo}}
+                <div class="gf-availability">{{{availableinfo}}}</div>
+                {{/hasavailableinfo}}
+            </div>
+            {{/hasurl}}
+            {{/islabel}}
         </div>
         {{/activities}}
-
+        {{/hasactivities}}
+        {{^hasactivities}}
+        {{^hassummary}}
+        <p class="gf-empty">{{#str}}noactivities, format_gridflow{{/str}}</p>
+        {{/hassummary}}
         {{/hasactivities}}
     </div>
     {{/generalsection}}
     {{/hasgeneralsection}}
 
-    {{! ─── Section cards grid ───────────────────────────────────────────── }}
+    {{! Section cards grid }}
     {{#hassections}}
 
     {{#showcoursecontentsheading}}
     <div class="gf-course-contents">
-        <span class="gf-content-icon">{{#pix}}icon, mod_imscp, "IMSC module"{{/pix}}</span>
-        <span class="title">Course Contents ({{sectionnum}})</span>
+        <h2 class="gf-contents-title">{{#str}}coursecontents, format_gridflow{{/str}}</h2>
+        <span class="gf-contents-count">{{sectioncountlabel}}</span>
     </div>
     {{/showcoursecontentsheading}}
 
-    <div class="gf-grid row">
-        {{#sections}}
-        <div class="gf-col {{colclass}}" data-region="section-actions">
-            <div class="gf-card lecture {{#hidden}}gf-hidden{{/hidden}} {{#isallcompleted}}gf-card-done{{/isallcompleted}}"
-                data-section="{{index}}" data-sectionid="{{id}}">
-                <div class="d-flex mb-3">
-                    <a href="{{sectionurl}}">
-                        <div class="format_gridflow-lecture-icon me-1">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                <rect x="2" y="3" width="20" height="14" rx="2" />
-                                <path d="M8 21h8m-4-4v4" />
-                                <circle cx="12" cy="10" r="3" />
-                            </svg>
-                        </div>
-
-                        {{! Card header }}
-                        <div class="gf-card-head">
-                            <!-- <span class="gf-num" aria-hidden="true">{{index}}</span> -->
-                            <h4 class="gf-card-title">
-                                <span class="gf-section-link text-decoration-none">{{title}}</span>
-                            </h4>
-                            {{#hidden}}<span
-                                class="gf-badge-hidden">{{#str}}hidefromothers,format_gridflow{{/str}}</span>{{/hidden}}
-                            {{#isallcompleted}}<span class="gf-badge-done"
-                                aria-label="All complete">✓</span>{{/isallcompleted}}
-                        </div>
-                    </a>
-                </div>
-
-                {{! Card body }}
-                <div class="gf-card-body">
-                    <!-- {{#summaryshort}}<p class="gf-card-summary">{{summaryshort}}</p>{{/summaryshort}} -->
-                    {{#activityinfostring}}<p class="gf-act-count">{{activityinfostring}}</p>{{/activityinfostring}}
-
-                    <!-- {{#hasprogress}}
-                    <div class="gf-sect-progress-track" title="{{completedactivities}} / {{totalactivities}} complete">
-                        <div class="gf-sect-progress-fill" style="width:{{sectionprogress}}%"></div>
+    <div class="gf-tray-surface">
+        <div class="gf-grid gf-cols-{{gridcols}}" data-region="section-grid">
+            {{#sections}}
+            <div class="gf-col" data-region="section-actions">
+                <div class="gf-card {{#hidden}}gf-hidden{{/hidden}} {{#isallcompleted}}gf-card-done{{/isallcompleted}}"
+                     data-section="{{index}}"
+                     data-sectionid="{{id}}"
+                     data-sectionurl="{{sectionurl}}"
+                     data-progress="{{completedoutof}}"
+                     data-uservisible="{{#uservisible}}1{{/uservisible}}{{^uservisible}}0{{/uservisible}}">
+                    <div class="gf-card-top">
+                        {{#uservisible}}
+                        <h3 class="gf-card-title">
+                            <a href="{{sectionurl}}" class="gf-section-link">{{{title}}}</a>
+                        </h3>
+                        {{/uservisible}}
+                        {{^uservisible}}
+                        <h3 class="gf-card-title">
+                            <span class="gf-section-link gf-card-restricted">{{{title}}}</span>
+                        </h3>
+                        {{/uservisible}}
+                        {{#isallcompleted}}
+                        <span class="gf-badge-done" title="{{#str}}allcomplete, format_gridflow{{/str}}" aria-label="{{#str}}allcomplete, format_gridflow{{/str}}">✓</span>
+                        {{/isallcompleted}}
+                        {{^isallcompleted}}
+                        {{#hidden}}
+                        <span class="gf-badge-hidden">{{#str}}hidden, format_gridflow{{/str}}</span>
+                        {{/hidden}}
+                        {{/isallcompleted}}
                     </div>
-                    <p class="gf-sect-progress-text">
-                        {{completedactivities}} / {{totalactivities}}
-                        {{#str}}activitiescompleted,format_gridflow{{/str}}
-                    </p>
-                    {{/hasprogress}} -->
 
-                    {{! Activities list — hidden until toggle button clicked }}
+                    {{#hassummaryshort}}
+                    <p class="gf-card-summary">{{summaryshort}}</p>
+                    {{/hassummaryshort}}
+
+                    {{#hasavailableinfo}}
+                    <div class="gf-availability">{{{availableinfo}}}</div>
+                    {{/hasavailableinfo}}
+
+                    {{! Activities list — server-rendered hidden source for row tray and non-JS fallback }}
                     {{#hasactivities}}
-                    <ul class="gf-act-list" hidden>
+                    <ul class="gf-act-list" id="gf-act-list-{{id}}" hidden>
                         {{#activities}}
-                        <li class="gf-activity {{#completed}}is-done{{/completed}} {{#hidden}}is-hidden{{/hidden}}">
-                            {{#iconurl}}<img class="gf-act-icon" src="{{iconurl}}" alt=""
-                                aria-hidden="true">{{/iconurl}}
-                            <a href="{{url}}" class="gf-act-link">{{title}}</a>
-                            <!-- {{#hascompletion}}
-                            <span class="gf-check {{#completed}}gf-done{{/completed}}">
-                                {{#completed}}✓{{/completed}}{{^completed}}○{{/completed}}
-                            </span> -->
-                            <!-- {{/hascompletion}} -->
+                        <li class="gf-activity {{#completed}}is-done{{/completed}} {{#hidden}}is-hidden{{/hidden}} {{#islabel}}gf-tray-item-label{{/islabel}}">
+                            {{#islabel}}
+                            <div class="gf-label-inline">{{{description}}}</div>
+                            {{/islabel}}
+                            {{^islabel}}
+                            <span class="activityiconcontainer smaller {{purpose}} gf-act-icon-box" aria-hidden="true">
+                                {{#iconurl}}<img class="activityicon gf-act-icon" src="{{iconurl}}" alt="">{{/iconurl}}
+                            </span>
+                            {{#hasurl}}
+                            <a href="{{url}}" class="gf-act-link">{{{title}}}</a>
+                            {{/hasurl}}
+                            {{^hasurl}}
+                            <span class="gf-act-link gf-act-restricted">{{{title}}}</span>
+                            {{/hasurl}}
+                            {{#modnamestr}}<span class="gf-act-type">{{modnamestr}}</span>{{/modnamestr}}
+                            {{#hascompletion}}
+                            <span class="gf-act-status {{#completed}}gf-done{{/completed}}" aria-hidden="true">{{#completed}}✓{{/completed}}{{^completed}}○{{/completed}}</span>
+                            {{/hascompletion}}
+                            {{#hasavailableinfo}}
+                            <div class="gf-availability">{{{availableinfo}}}</div>
+                            {{/hasavailableinfo}}
+                            {{/islabel}}
                         </li>
                         {{/activities}}
                     </ul>
                     {{/hasactivities}}
-                </div>
 
-                {{! Card footer }}
-                <div class="gf-card-foot">
-                    {{#hasactivities}}
-                    <span class="gf-btn-toggle" aria-expanded="false">
-                        <span class="gf-toggle-label">{{#str}}viewactivity,format_gridflow{{/str}}</span>
-                        <!-- <span class="gf-toggle-icon" aria-hidden="true">▾</span> -->
-                    </span>
-                    {{/hasactivities}}
-                    <!-- <a href="{{sectionurl}}" class="gf-btn-open">
-                        {{#str}}viewtopic,format_gridflow{{/str}} →
-                    </a> -->
+                    <div class="gf-card-foot">
+                        <span class="gf-card-meta">
+                            {{activitycountlabel}}{{#haspartialdone}} · {{partialdonelabel}}{{/haspartialdone}}
+                        </span>
+                        {{#hasactivities}}
+                        <button type="button"
+                                class="gf-btn-toggle"
+                                aria-expanded="false"
+                                aria-controls="gf-act-list-{{id}}"
+                                data-show="{{#str}}viewactivity, format_gridflow{{/str}}"
+                                data-hide="{{#str}}close, format_gridflow{{/str}}">
+                            <span class="gf-toggle-label">{{#str}}viewactivity, format_gridflow{{/str}}</span>
+                            <svg class="gf-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                <polyline points="6 9 12 15 18 9"/>
+                            </svg>
+                        </button>
+                        {{/hasactivities}}
+                    </div>
                 </div>
             </div>
+            {{/sections}}
+
+            <div class="gf-row-tray" role="region" aria-live="polite" hidden>
+                <div class="gf-tray-head">
+                    <div class="gf-tray-heading">
+                        <a href="#" class="gf-tray-title"></a>
+                        <span class="gf-tray-title gf-tray-title-static" hidden></span>
+                        <span class="gf-tray-progress"></span>
+                    </div>
+                    <div class="gf-tray-actions">
+                        <a href="#" class="gf-tray-open" title="{{#str}}opensection, format_gridflow{{/str}}" aria-label="{{#str}}opensection, format_gridflow{{/str}}">
+                            <svg class="gf-tray-open-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                <polyline points="15 3 21 3 21 9"/>
+                                <line x1="10" y1="14" x2="21" y2="3"/>
+                            </svg>
+                        </a>
+                        <button type="button" class="gf-tray-close" aria-label="{{#str}}close, format_gridflow{{/str}}">✕</button>
+                    </div>
+                </div>
+                <ul class="gf-tray-list"></ul>
+            </div>
         </div>
-        {{/sections}}
     </div>
     {{/hassections}}
+
     {{#pagingbar}}
     <div class="gridflow-pagination mt-3">
         {{{pagingbar}}}

@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Privacy provider — GridFlow stores no personal data.
+ * Privacy Subsystem implementation for GridFlow course format.
  *
  * @package    format_gridflow
  * @copyright  2026 GridFlow
@@ -24,28 +24,20 @@
 
 namespace format_gridflow\privacy;
 
-defined('MOODLE_INTERNAL') || die();
-
-use core_privacy\local\metadata\collection;
-use core_privacy\local\request\data_provider;
-use core_privacy\local\metadata\provider as metadata_provider;
+use core_privacy\local\metadata\null_provider;
 
 /**
- * Privacy provider implementation.
+ * Privacy Subsystem for GridFlow course format implementing null_provider.
+ *
+ * @package    format_gridflow
+ * @copyright  2026 GridFlow
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class provider implements metadata_provider, \core_privacy\local\request\nullprovider {
-
+class provider implements null_provider {
     /**
-     * Returns metadata — this plugin stores nothing.
-     * @param collection $collection
-     * @return collection
-     */
-    public static function get_metadata(collection $collection): collection {
-        return $collection;
-    }
-
-    /**
-     * No user data stored — implement null provider reason.
+     * Get the language string identifier with the component's language
+     * file to explain why this plugin stores no data.
+     *
      * @return string
      */
     public static function get_reason(): string {

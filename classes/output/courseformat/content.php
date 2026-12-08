@@ -17,10 +17,9 @@
 /**
  * GridFlow — content output class.
  *
- * Overrides core_courseformat\output\local\content to inject GridFlow-specific
- * data (layout, grid columns, card style, progress) into the template context
- * while keeping ALL core editing features (add activity/resource, add section,
- * bulk actions, drag-drop, reactive state) intact.
+ * Extends core_courseformat\output\local\content so edit mode keeps all
+ * core editing features (add activity/resource, add section, bulk actions,
+ * drag-drop, reactive state) intact.
  *
  * @package    format_gridflow
  * @copyright  2026 GridFlow
@@ -32,7 +31,7 @@ namespace format_gridflow\output\courseformat;
 defined('MOODLE_INTERNAL') || die();
 
 // Constants may not be loaded yet when this class is autoloaded independently.
-defined('GRIDFLOW_LAYOUT_GRID')      || define('GRIDFLOW_LAYOUT_GRID', 0);
+defined('GRIDFLOW_LAYOUT_GRID') || define('GRIDFLOW_LAYOUT_GRID', 0);
 defined('GRIDFLOW_LAYOUT_ACCORDION') || define('GRIDFLOW_LAYOUT_ACCORDION', 1);
 
 use core_courseformat\output\local\content as content_base;
@@ -40,48 +39,45 @@ use renderer_base;
 
 /**
  * Content output class for GridFlow format.
+ *
+ * @package    format_gridflow
+ * @copyright  2026 GridFlow
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class content extends content_base {
     /**
+     * @var bool GridFlow format supports add section after each section.
+     */
+    protected $hasaddsection = true;
+
+    /**
      * Export data for the main course content template.
      *
-     * We call parent::export_for_template() to get all the standard Moodle
-     * course data (sections, activities, editing controls, etc.) and then
-     * add our own GridFlow-specific variables on top.
-     *
-     * @param renderer_base $output
-     * @return stdClass
+     * @param renderer_base $output Renderer instance.
+     * @return \stdClass
      */
     public function export_for_template(renderer_base $output): \stdClass {
-        // Get all standard course data from core — this includes everything
-        // needed for editing: add activity, add section, bulk actions, etc.
         $data = parent::export_for_template($output);
 
-        // Inject GridFlow-specific settings.
-        $format   = $this->format;
-        $settings = $format->get_settings();
+        $settings = $this->format->get_settings();
+        $layout = (int)($settings['gridflowlayout'] ?? GRIDFLOW_LAYOUT_GRID);
+        $gridcols = max(1, (int)($settings['gridcolumns'] ?? 3));
+        $cardstyle = (int)($settings['sectioncardstyle'] ?? 0);
+        $expanded = (int)($settings['defaultsectionexpanded'] ?? 1);
+        $accstyle = (int)($settings['accordionheaderstyle'] ?? 0);
 
-        $layout    = (int)($settings['gridflowlayout']         ?? GRIDFLOW_LAYOUT_GRID);
-        $gridcols  = max(1, (int)($settings['gridcolumns']     ?? 3));
-        $cardstyle = (int)($settings['sectioncardstyle']       ?? 0);
-        $expanded  = (int)($settings['defaultsectionexpanded'] ?? 1);
-        $showcontents = !empty($settings['showcoursecontentsheading']);
-
-        $data->gridflow_layout        = $layout;
-        $data->gridflow_isgrid        = ($layout === GRIDFLOW_LAYOUT_GRID);
-        $data->gridflow_isaccordion   = ($layout === GRIDFLOW_LAYOUT_ACCORDION);
-        $data->gridflow_gridcols      = $gridcols;
-        $data->gridflow_colclass      = 'col-md-' . (int)(12 / $gridcols);
-        $data->gridflow_cardstyle     = $cardstyle;
+        $data->gridflow_layout = $layout;
+        $data->gridflow_isgrid = ($layout === GRIDFLOW_LAYOUT_GRID);
+        $data->gridflow_isaccordion = ($layout === GRIDFLOW_LAYOUT_ACCORDION);
+        $data->gridflow_gridcols = $gridcols;
+        $data->gridflow_colclass = 'col-md-' . (int)(12 / $gridcols);
+        $data->gridflow_cardstyle = $cardstyle;
         $data->gridflow_cardstyleclass = 'cardstyle-' . $cardstyle;
-        $data->gridflow_expanded      = $expanded;
-        $data->gridflow_layoutclass   = ($layout === GRIDFLOW_LAYOUT_ACCORDION)
+        $data->gridflow_expanded = $expanded;
+        $data->gridflow_layoutclass = ($layout === GRIDFLOW_LAYOUT_ACCORDION)
             ? 'gridflow-accordion'
             : 'gridflow-grid';
-        $data->showcoursecontentsheading = $showcontents;
-
-        // Accordion style.
-        $accstyle = (int)($settings['accordionheaderstyle'] ?? 0);
+        $data->showcoursecontentsheading = !empty($settings['showcoursecontentsheading']);
         $data->gridflow_accstyleclass = 'accstyle-' . $accstyle;
 
         return $data;

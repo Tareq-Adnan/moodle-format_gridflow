@@ -22,11 +22,10 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Run upgrade steps.
- * @param int $oldversion
+ *
+ * @param int $oldversion Previously installed plugin version.
  * @return bool
  */
 function xmldb_format_gridflow_upgrade($oldversion) {
