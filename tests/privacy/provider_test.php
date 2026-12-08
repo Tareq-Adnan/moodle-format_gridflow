@@ -25,8 +25,8 @@ use core_privacy\tests\provider_testcase;
  * @package    format_gridflow
  * @copyright  2026 GridFlow
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \format_gridflow\privacy\provider
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(provider::class)]
 final class provider_test extends provider_testcase {
     /**
      * Verify that provider implements null_provider and returns a valid reason string.

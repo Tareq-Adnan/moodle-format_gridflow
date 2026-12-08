@@ -27,8 +27,8 @@ require_once($CFG->dirroot . '/course/lib.php');
  * @package    format_gridflow
  * @copyright  2026 GridFlow
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \format_gridflow
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\format_gridflow::class)]
 final class format_gridflow_test extends \advanced_testcase {
     /**
      * Test section name resolution with default and custom names.
