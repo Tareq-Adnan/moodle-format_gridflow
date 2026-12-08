@@ -25,7 +25,7 @@ require_once($CFG->dirroot . '/course/lib.php');
  * Unit tests for GridFlow course format.
  *
  * @package    format_gridflow
- * @copyright  2026 GridFlow
+ * @copyright  2026 Tarekul Islam <adnantareq2@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \format_gridflow
  */
@@ -112,7 +112,7 @@ final class format_gridflow_test extends \advanced_testcase {
     public function test_course_format_options_defaults(): void {
         $this->resetAfterTest(true);
 
-        set_config('defaultlayout', GRIDFLOW_LAYOUT_ACCORDION, 'format_gridflow');
+        set_config('defaultlayout', FORMAT_GRIDFLOW_LAYOUT_ACCORDION, 'format_gridflow');
         set_config('defaultgridcolumns', 4, 'format_gridflow');
         set_config('defaultshowprogressbar', 0, 'format_gridflow');
         set_config('defaultshowteacherinfo', 0, 'format_gridflow');
@@ -125,7 +125,7 @@ final class format_gridflow_test extends \advanced_testcase {
         $format = course_get_format($course);
         $opts = $format->course_format_options();
 
-        $this->assertSame(GRIDFLOW_LAYOUT_ACCORDION, $opts['gridflowlayout']['default']);
+        $this->assertSame(FORMAT_GRIDFLOW_LAYOUT_ACCORDION, $opts['gridflowlayout']['default']);
         $this->assertSame(4, $opts['gridcolumns']['default']);
         $this->assertSame(0, $opts['showprogressbar']['default']);
         $this->assertSame(0, $opts['showteacherinfo']['default']);
@@ -200,7 +200,7 @@ final class format_gridflow_test extends \advanced_testcase {
         $settings = $format->get_settings();
 
         // Grid overview renders Layout A Row Tray structure and counts cleanly.
-        $gridhtml = $renderer->render_gridflow($course, $settings, GRIDFLOW_LAYOUT_GRID);
+        $gridhtml = $renderer->render_gridflow($course, $settings, FORMAT_GRIDFLOW_LAYOUT_GRID);
         $this->assertStringContainsString('gridflow-grid', $gridhtml);
         $this->assertStringContainsString('gf-tray-surface', $gridhtml);
         $this->assertStringContainsString('gf-row-tray', $gridhtml);
@@ -213,13 +213,13 @@ final class format_gridflow_test extends \advanced_testcase {
         $this->getDataGenerator()->create_module('page', ['course' => $course->id, 'section' => 0, 'name' => 'General Page']);
         rebuild_course_cache($course->id, true);
         $customsettings = array_merge($settings, ['gridcolumns' => 4, 'sectioncardstyle' => 2]);
-        $customgrid = $renderer->render_gridflow($course, $customsettings, GRIDFLOW_LAYOUT_GRID);
+        $customgrid = $renderer->render_gridflow($course, $customsettings, FORMAT_GRIDFLOW_LAYOUT_GRID);
         $this->assertStringContainsString('cardstyle-2', $customgrid);
         $this->assertStringContainsString('gf-general gf-cols-4', $customgrid);
         $this->assertStringContainsString('gf-grid gf-cols-4', $customgrid);
 
         // Accordion overview applies Clean Variant markup, accstyle-2 class, and rewrites @@PLUGINFILE@@.
-        $acchtml = $renderer->render_gridflow($course, $settings, GRIDFLOW_LAYOUT_ACCORDION);
+        $acchtml = $renderer->render_gridflow($course, $settings, FORMAT_GRIDFLOW_LAYOUT_ACCORDION);
         $this->assertStringContainsString('accstyle-2', $acchtml);
         $this->assertStringContainsString('gf-clean-top', $acchtml);
         $this->assertStringContainsString('gf-seg-bar', $acchtml);
@@ -278,7 +278,7 @@ final class format_gridflow_test extends \advanced_testcase {
         $format = course_get_format($course);
         $settings = $format->get_settings();
 
-        foreach ([GRIDFLOW_LAYOUT_GRID, GRIDFLOW_LAYOUT_ACCORDION] as $layout) {
+        foreach ([FORMAT_GRIDFLOW_LAYOUT_GRID, FORMAT_GRIDFLOW_LAYOUT_ACCORDION] as $layout) {
             $html = $renderer->render_gridflow($course, $settings, $layout);
             $this->assertStringContainsString('Syllabus &amp; Schedule', $html);
             $this->assertStringContainsString('Setup &amp; Tooling', $html);
@@ -345,7 +345,7 @@ final class format_gridflow_test extends \advanced_testcase {
 
         // Both layouts render progress bar, teacher info, heading, and truncated summary,
         // while keeping hidden section activities invisible to students when hiddensections=0.
-        foreach ([GRIDFLOW_LAYOUT_GRID, GRIDFLOW_LAYOUT_ACCORDION] as $layout) {
+        foreach ([FORMAT_GRIDFLOW_LAYOUT_GRID, FORMAT_GRIDFLOW_LAYOUT_ACCORDION] as $layout) {
             $html = $renderer->render_gridflow($course, $settings, $layout);
             $this->assertStringContainsString('gf-clean-top', $html);
             $this->assertStringContainsString('gf-seg-bar', $html);
@@ -357,11 +357,11 @@ final class format_gridflow_test extends \advanced_testcase {
             $this->assertStringNotContainsString('Secret Hidden Lesson', $html);
         }
 
-        $gridhtml = $renderer->render_gridflow($course, $settings, GRIDFLOW_LAYOUT_GRID);
+        $gridhtml = $renderer->render_gridflow($course, $settings, FORMAT_GRIDFLOW_LAYOUT_GRID);
         $this->assertStringContainsString('cardstyle-1', $gridhtml);
         $this->assertStringContainsString('gf-cols-2', $gridhtml);
 
-        $acchtml = $renderer->render_gridflow($course, $settings, GRIDFLOW_LAYOUT_ACCORDION);
+        $acchtml = $renderer->render_gridflow($course, $settings, FORMAT_GRIDFLOW_LAYOUT_ACCORDION);
         $this->assertStringContainsString('accstyle-1', $acchtml);
         $this->assertStringContainsString('aria-expanded="false"', $acchtml);
 
@@ -373,14 +373,14 @@ final class format_gridflow_test extends \advanced_testcase {
             'defaultsectionexpanded' => 1,
             'summarytruncatelength' => 0,
         ]);
-        foreach ([GRIDFLOW_LAYOUT_GRID, GRIDFLOW_LAYOUT_ACCORDION] as $layout) {
+        foreach ([FORMAT_GRIDFLOW_LAYOUT_GRID, FORMAT_GRIDFLOW_LAYOUT_ACCORDION] as $layout) {
             $html = $renderer->render_gridflow($course, $disabled, $layout);
             $this->assertStringNotContainsString('gf-clean-top', $html);
             $this->assertStringNotContainsString('Ada Lovelace', $html);
             $this->assertStringNotContainsString('gf-course-contents', $html);
             $this->assertStringContainsString('truncated cleanly at twenty chars.', $html);
         }
-        $expandedacc = $renderer->render_gridflow($course, $disabled, GRIDFLOW_LAYOUT_ACCORDION);
+        $expandedacc = $renderer->render_gridflow($course, $disabled, FORMAT_GRIDFLOW_LAYOUT_ACCORDION);
         $this->assertStringContainsString('aria-expanded="true"', $expandedacc);
     }
 }

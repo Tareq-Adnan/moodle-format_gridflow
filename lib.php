@@ -18,7 +18,7 @@
  * GridFlow Course Format — main format class.
  *
  * @package    format_gridflow
- * @copyright  2026 GridFlow
+ * @copyright  2026 Tarekul Islam <adnantareq2@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -27,8 +27,8 @@ defined('MOODLE_INTERNAL') || die();
 require_once($CFG->dirroot . '/course/format/lib.php');
 
 // Layout constants — also defined defensively in settings.php.
-defined('GRIDFLOW_LAYOUT_GRID') || define('GRIDFLOW_LAYOUT_GRID', 0);
-defined('GRIDFLOW_LAYOUT_ACCORDION') || define('GRIDFLOW_LAYOUT_ACCORDION', 1);
+defined('FORMAT_GRIDFLOW_LAYOUT_GRID') || define('FORMAT_GRIDFLOW_LAYOUT_GRID', 0);
+defined('FORMAT_GRIDFLOW_LAYOUT_ACCORDION') || define('FORMAT_GRIDFLOW_LAYOUT_ACCORDION', 1);
 
 /**
  * GridFlow course format.
@@ -36,7 +36,7 @@ defined('GRIDFLOW_LAYOUT_ACCORDION') || define('GRIDFLOW_LAYOUT_ACCORDION', 1);
  * Extends core_courseformat\base (Moodle 4.4 - 5.x).
  *
  * @package    format_gridflow
- * @copyright  2026 GridFlow
+ * @copyright  2026 Tarekul Islam <adnantareq2@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class format_gridflow extends core_courseformat\base {
@@ -255,7 +255,7 @@ class format_gridflow extends core_courseformat\base {
                 'type' => PARAM_INT,
             ],
             'gridflowlayout' => [
-                'default' => self::get_int_config('defaultlayout', GRIDFLOW_LAYOUT_GRID),
+                'default' => self::get_int_config('defaultlayout', FORMAT_GRIDFLOW_LAYOUT_GRID),
                 'type' => PARAM_INT,
             ],
             'gridcolumns' => [
@@ -328,8 +328,8 @@ class format_gridflow extends core_courseformat\base {
                 ]],
             ],
             'gridflowlayout' => $this->select_option('gridflowlayout', [
-                GRIDFLOW_LAYOUT_GRID => new lang_string('gridflow_layout_grid', 'format_gridflow'),
-                GRIDFLOW_LAYOUT_ACCORDION => new lang_string('gridflow_layout_accordion', 'format_gridflow'),
+                FORMAT_GRIDFLOW_LAYOUT_GRID => new lang_string('gridflow_layout_grid', 'format_gridflow'),
+                FORMAT_GRIDFLOW_LAYOUT_ACCORDION => new lang_string('gridflow_layout_accordion', 'format_gridflow'),
             ]),
             'gridcolumns' => $this->select_option('gridcolumns', $cols),
             'showprogressbar' => $this->select_option('showprogressbar', $yesno),

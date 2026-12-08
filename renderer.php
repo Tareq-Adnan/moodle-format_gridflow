@@ -22,7 +22,7 @@
  *   render_single_section() — single section activity list page
  *
  * @package    format_gridflow
- * @copyright  2026 GridFlow
+ * @copyright  2026 Tarekul Islam <adnantareq2@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -32,7 +32,7 @@ use format_gridflow\output\course_data;
  * GridFlow renderer.
  *
  * @package    format_gridflow
- * @copyright  2026 GridFlow
+ * @copyright  2026 Tarekul Islam <adnantareq2@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class format_gridflow_renderer extends core_courseformat\output\section_renderer {
@@ -92,7 +92,7 @@ class format_gridflow_renderer extends core_courseformat\output\section_renderer
         $data = $builder->build_single_section_data((int)$sectionnum);
 
         $this->page->requires->js_call_amd('format_gridflow/main', 'init', [[
-            'layout' => GRIDFLOW_LAYOUT_GRID,
+            'layout' => FORMAT_GRIDFLOW_LAYOUT_GRID,
             'expanded' => 1,
             'courseid' => (int)$course->id,
             'userid' => (int)$USER->id,
@@ -125,7 +125,7 @@ class format_gridflow_renderer extends core_courseformat\output\section_renderer
             'userid' => (int)$USER->id,
         ]]);
 
-        $template = ((int)$layout === GRIDFLOW_LAYOUT_ACCORDION)
+        $template = ((int)$layout === FORMAT_GRIDFLOW_LAYOUT_ACCORDION)
             ? 'format_gridflow/layout_accordion'
             : 'format_gridflow/layout_grid';
 

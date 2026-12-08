@@ -18,7 +18,7 @@
  * GridFlow Course Format - Language strings (English).
  *
  * @package    format_gridflow
- * @copyright  2026 GridFlow
+ * @copyright  2026 Tarekul Islam <adnantareq2@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -46,7 +46,7 @@ $string['defaultlayout_desc'] = 'The layout used for new courses.';
 $string['defaultsectionexpanded'] = 'Default section view';
 $string['defaultsectionexpanded_help'] = 'Whether sections start expanded or collapsed (accordion layout).';
 $string['defaultshowcoursecontentsheading'] = 'Show course contents heading by default';
-$string['defaultshowcoursecontentsheading_desc'] = 'Display the "Course Contents" label card at the top of the course index for new courses.';
+$string['defaultshowcoursecontentsheading_desc'] = 'Display the "Course contents" label card at the top of the course index for new courses.';
 $string['defaultshowprogressbar'] = 'Show progress bar by default';
 $string['defaultshowprogressbar_desc'] = 'Display overall course completion progress in the header.';
 $string['defaultshowteacherinfo'] = 'Show teacher info by default';
@@ -60,13 +60,13 @@ $string['expandall'] = 'Expand all';
 $string['expanded'] = 'Expand all';
 $string['gridcolumns'] = 'Grid columns';
 $string['gridcolumns_help'] = 'Number of columns in the grid layout.';
-$string['gridflow_layout_accordion'] = 'Accordion / List';
-$string['gridflow_layout_grid'] = 'Grid / Card';
+$string['gridflow_layout_accordion'] = 'Accordion / list';
+$string['gridflow_layout_grid'] = 'Grid / card';
 $string['gridflowlayout'] = 'Course layout';
 $string['gridflowlayout_help'] = 'Choose how sections and activities are displayed in this course.';
-$string['headerstyle_bold'] = 'Bold Background';
-$string['headerstyle_colored'] = 'Subtle Color';
-$string['headerstyle_default'] = 'Default (White)';
+$string['headerstyle_bold'] = 'Bold background';
+$string['headerstyle_colored'] = 'Subtle color';
+$string['headerstyle_default'] = 'Default (white)';
 $string['hidden'] = 'Hidden';
 $string['hidefromothers'] = 'Hide section';
 $string['hidegeneralsectionwhenempty'] = 'Hide general section when empty';
@@ -101,7 +101,7 @@ $string['sectioncardstyle_help'] = 'Visual style applied to section cards.';
 $string['sectionname'] = 'Section';
 $string['sectionnavigation'] = 'Section navigation';
 $string['showcoursecontentsheading'] = 'Show course contents heading';
-$string['showcoursecontentsheading_help'] = 'Display the "Course Contents" label card with the section count at the top of the course index.';
+$string['showcoursecontentsheading_help'] = 'Display the "Course contents" label card with the section count at the top of the course index.';
 $string['showfromothers'] = 'Show section';
 $string['showprogressbar'] = 'Show progress bar';
 $string['showprogressbar_help'] = 'Display a completion progress bar at the top of the course.';

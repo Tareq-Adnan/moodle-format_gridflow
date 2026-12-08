@@ -23,7 +23,7 @@ use core_privacy\tests\provider_testcase;
  * Privacy Subsystem tests for format_gridflow.
  *
  * @package    format_gridflow
- * @copyright  2026 GridFlow
+ * @copyright  2026 Tarekul Islam <adnantareq2@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \format_gridflow\privacy\provider
  */
