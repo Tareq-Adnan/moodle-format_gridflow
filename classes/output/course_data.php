@@ -169,6 +169,11 @@ class course_data {
             'hassections' => !empty($cards),
             'defaultexpanded' => (int)($settings['defaultsectionexpanded'] ?? 1),
             'sectionnum' => $collected['count'],
+            'sectioncountlabel' => get_string(
+                ($collected['count'] === 1) ? 'nsection' : 'nsections',
+                'format_gridflow',
+                $collected['count']
+            ),
             'pagingbar' => $output->render($pagingbar),
             'showcoursecontentsheading' => !empty($settings['showcoursecontentsheading']),
         ];
@@ -340,6 +345,14 @@ class course_data {
             'hasactivities' => !empty($activities),
             'totalactivities' => $totalacts,
             'completedactivities' => $completedacts,
+            'activitycountlabel' => get_string(($totalacts === 1) ? 'nactivity' : 'nactivities', 'format_gridflow', $totalacts),
+            'haspartialdone' => ($completedacts > 0 && $completedacts < $totalacts),
+            'partialdonelabel' => ($completedacts > 0 && $completedacts < $totalacts)
+                ? get_string('ndone', 'format_gridflow', $completedacts)
+                : '',
+            'completedoutof' => ($totalacts > 0)
+                ? get_string('completedoutof', 'format_gridflow', (object)['done' => $completedacts, 'total' => $totalacts])
+                : '',
             'activityinfostring' => $this->activities->build_type_summary($activities),
             'sectionprogress' => ($totalacts > 0) ? (int)round(($completedacts / $totalacts) * 100) : 0,
             'hasprogress' => ($totalacts > 0),

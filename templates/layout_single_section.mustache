@@ -33,7 +33,7 @@
 
     {{! Section header }}
     <div class="gf-single-header {{#hidden}}gf-hidden{{/hidden}}">
-        <h2 class="gf-single-title">{{title}}</h2>
+        <h2 class="gf-single-title">{{{title}}}</h2>
 
         {{#hidden}}
         <span class="gf-badge-hidden">{{#str}}hidefromothers, format_gridflow{{/str}}</span>
@@ -70,12 +70,12 @@
             <div class="gf-single-act-body">
                 {{#hasurl}}
                 <a href="{{url}}" class="gf-single-act-link {{#hidden}}text-muted{{/hidden}}">
-                    {{title}}
+                    {{{title}}}
                 </a>
                 {{/hasurl}}
                 {{^hasurl}}
                 <span class="gf-single-act-link gf-act-restricted {{#hidden}}text-muted{{/hidden}}">
-                    {{title}}
+                    {{{title}}}
                 </span>
                 {{/hasurl}}
                 {{#modnamestr}}<span class="gf-single-act-type">{{modnamestr}}</span>{{/modnamestr}}
@@ -109,7 +109,7 @@
             {{#hasprev}}
             <a href="{{prevurl}}" class="gf-nav-btn">
                 ← {{#str}}previous, format_gridflow{{/str}}
-                <span class="gf-nav-title">{{prevtitle}}</span>
+                <span class="gf-nav-title">{{{prevtitle}}}</span>
             </a>
             {{/hasprev}}
         </div>
@@ -120,7 +120,7 @@
             {{#hasnext}}
             <a href="{{nexturl}}" class="gf-nav-btn">
                 {{#str}}next, format_gridflow{{/str}} →
-                <span class="gf-nav-title">{{nexttitle}}</span>
+                <span class="gf-nav-title">{{{nexttitle}}}</span>
             </a>
             {{/hasnext}}
         </div>

@@ -70,7 +70,26 @@ const writeStorage = (key, value) => {
 };
 
 /**
- * Initialize Grid card activity drawer toggles.
+ * Find the last grid column element in the same visual row as the target column.
+ *
+ * @param {jQuery} $grid Grid container.
+ * @param {jQuery} $targetCol Clicked card column wrapper.
+ * @returns {jQuery}
+ */
+const findRowEndCol = ($grid, $targetCol) => {
+    const targetTop = $targetCol[0].getBoundingClientRect().top;
+    let $lastInRow = $targetCol;
+    $grid.children('.gf-col').each(function() {
+        const rect = this.getBoundingClientRect();
+        if (Math.abs(rect.top - targetTop) < 8) {
+            $lastInRow = $(this);
+        }
+    });
+    return $lastInRow;
+};
+
+/**
+ * Initialize Grid card row-tray activity toggles.
  *
  * @param {string} showLabel Fallback label when collapsed.
  * @param {string} hideLabel Fallback label when expanded.
@@ -81,28 +100,114 @@ const initGrid = (showLabel, hideLabel) => {
         return;
     }
 
+    const $grid = $wrap.find('.gf-grid');
+    const $tray = $grid.find('> .gf-row-tray');
+    let $activeCard = null;
+    let resizeTimer = null;
+
+    const resetCardButton = ($card) => {
+        if (!$card || !$card.length) {
+            return;
+        }
+        const $btn = $card.find('.gf-btn-toggle');
+        $card.removeClass('is-active');
+        $btn.attr('aria-expanded', 'false');
+        $btn.find('.gf-toggle-icon').css('transform', 'rotate(0deg)');
+        $btn.find('.gf-toggle-label').text($btn.data('show') || showLabel);
+    };
+
+    const closeTray = (restoreFocus) => {
+        const $prevCard = $activeCard;
+        resetCardButton($prevCard);
+        $activeCard = null;
+
+        if ($tray.length && !$tray.attr('hidden')) {
+            $tray.stop(true, true).slideUp(180, () => {
+                $tray.attr('hidden', true);
+                $tray.find('.gf-tray-list').empty();
+            });
+        }
+        if (restoreFocus && $prevCard && $prevCard.length) {
+            $prevCard.find('.gf-btn-toggle').trigger('focus');
+        }
+    };
+
+    const populateTray = ($card) => {
+        const title = $card.find('.gf-section-link').text().trim();
+        const url = String($card.data('sectionurl') || '');
+        const progress = String($card.data('progress') || '');
+        const uservisible = String($card.data('uservisible')) === '1';
+
+        const $titleLink = $tray.find('.gf-tray-title').not('.gf-tray-title-static');
+        const $titleStatic = $tray.find('.gf-tray-title-static');
+        const $openLink = $tray.find('.gf-tray-open');
+
+        if (uservisible && url) {
+            $titleLink.text(title).attr('href', url).removeAttr('hidden');
+            $titleStatic.attr('hidden', true).text('');
+            $openLink.attr('href', url).removeAttr('hidden');
+        } else {
+            $titleLink.attr('hidden', true).text('');
+            $titleStatic.text(title).removeAttr('hidden');
+            $openLink.attr('hidden', true);
+        }
+
+        $tray.find('.gf-tray-progress').text(progress ? `· ${progress}` : '');
+
+        const $list = $tray.find('.gf-tray-list');
+        $list.empty();
+        $card.find('.gf-act-list').children('li').each(function() {
+            $list.append($(this).clone(false));
+        });
+    };
+
     $wrap.off('click.gridflow', '.gf-btn-toggle').on('click.gridflow', '.gf-btn-toggle', (event) => {
         event.stopPropagation();
         const $btn = $(event.currentTarget);
         const $card = $btn.closest('.gf-card');
-        const $list = $card.find('.gf-act-list');
-        const $icon = $btn.find('.gf-toggle-icon');
-        const $lbl = $btn.find('.gf-toggle-label');
-        const open = $btn.attr('aria-expanded') === 'true';
 
-        if (open) {
-            $list.slideUp(200, function() {
-                $(this).attr('hidden', true);
-            });
-            $btn.attr('aria-expanded', 'false');
-            $icon.css('transform', 'rotate(0deg)');
-            $lbl.text($btn.data('show') || showLabel);
-        } else {
-            $list.removeAttr('hidden').hide().slideDown(200);
-            $btn.attr('aria-expanded', 'true');
-            $icon.css('transform', 'rotate(-180deg)');
-            $lbl.text($btn.data('hide') || hideLabel);
+        if ($activeCard && $activeCard[0] === $card[0]) {
+            closeTray(false);
+            return;
         }
+
+        if ($activeCard) {
+            resetCardButton($activeCard);
+        }
+
+        $activeCard = $card;
+        $card.addClass('is-active');
+        $btn.attr('aria-expanded', 'true');
+        $btn.find('.gf-toggle-icon').css('transform', 'rotate(180deg)');
+        $btn.find('.gf-toggle-label').text($btn.data('hide') || hideLabel);
+
+        populateTray($card);
+        const $rowEnd = findRowEndCol($grid, $card.closest('.gf-col'));
+        $tray.stop(true, true).detach().insertAfter($rowEnd);
+        $tray.removeAttr('hidden').hide().slideDown(180);
+    });
+
+    $wrap.off('click.gridflow', '.gf-tray-close').on('click.gridflow', '.gf-tray-close', () => {
+        closeTray(true);
+    });
+
+    $wrap.off('keydown.gridflow').on('keydown.gridflow', (event) => {
+        if (event.key === 'Escape' && $activeCard) {
+            closeTray(true);
+        }
+    });
+
+    $(window).off('resize.gridflow').on('resize.gridflow', () => {
+        if (!$activeCard || $tray.attr('hidden')) {
+            return;
+        }
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(() => {
+            if ($activeCard && !$tray.attr('hidden')) {
+                const $rowEnd = findRowEndCol($grid, $activeCard.closest('.gf-col'));
+                $tray.detach().insertAfter($rowEnd);
+            }
+        }, 120);
     });
 };
 
@@ -208,7 +313,7 @@ export const init = async(opts) => {
         try {
             [showLabel, hideLabel] = await Promise.all([
                 getString('viewactivity', 'format_gridflow'),
-                getString('hideactivities', 'format_gridflow'),
+                getString('close', 'format_gridflow'),
             ]);
         } catch {
             // Templates already supply data-show and data-hide attributes.

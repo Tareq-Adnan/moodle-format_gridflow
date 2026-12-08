@@ -197,11 +197,24 @@ final class format_gridflow_test extends \advanced_testcase {
         $format = course_get_format($course);
         $settings = $format->get_settings();
 
-        // Grid overview.
+        // Grid overview renders Layout A Row Tray structure and counts cleanly.
         $gridhtml = $renderer->render_gridflow($course, $settings, GRIDFLOW_LAYOUT_GRID);
         $this->assertStringContainsString('gridflow-grid', $gridhtml);
+        $this->assertStringContainsString('gf-tray-surface', $gridhtml);
+        $this->assertStringContainsString('gf-row-tray', $gridhtml);
+        $this->assertStringContainsString('2 sections', $gridhtml);
+        $this->assertStringContainsString('1 activity', $gridhtml);
         $this->assertStringContainsString('Lesson 1', $gridhtml);
         $this->assertStringContainsString('<button type="button"', $gridhtml);
+
+        // Verify gridcolumns and sectioncardstyle apply to both general and section grids.
+        $this->getDataGenerator()->create_module('page', ['course' => $course->id, 'section' => 0, 'name' => 'General Page']);
+        rebuild_course_cache($course->id, true);
+        $customsettings = array_merge($settings, ['gridcolumns' => 4, 'sectioncardstyle' => 2]);
+        $customgrid = $renderer->render_gridflow($course, $customsettings, GRIDFLOW_LAYOUT_GRID);
+        $this->assertStringContainsString('cardstyle-2', $customgrid);
+        $this->assertStringContainsString('gf-general gf-cols-4', $customgrid);
+        $this->assertStringContainsString('gf-grid gf-cols-4', $customgrid);
 
         // Accordion overview applies accstyle-2 class and rewrites @@PLUGINFILE@@.
         $acchtml = $renderer->render_gridflow($course, $settings, GRIDFLOW_LAYOUT_ACCORDION);
@@ -219,5 +232,56 @@ final class format_gridflow_test extends \advanced_testcase {
         $singlelast = $renderer->render_single_section($course, 2, $modinfo);
         $this->assertStringContainsString('Label content block', $singlelast);
         $this->assertStringNotContainsString('href=""', $singlelast);
+    }
+
+    /**
+     * Test formatted section and activity titles are not double-escaped in templates.
+     *
+     * @return void
+     */
+    public function test_titles_not_double_escaped(): void {
+        global $DB, $PAGE;
+        $this->resetAfterTest(true);
+        $this->setAdminUser();
+
+        $course = $this->getDataGenerator()->create_course(
+            ['numsections' => 2, 'format' => 'gridflow'],
+            ['createsections' => true]
+        );
+        $sec1 = $DB->get_record('course_sections', ['course' => $course->id, 'section' => 1], '*', MUST_EXIST);
+        $sec1->name = 'Setup & Tooling';
+        $DB->update_record('course_sections', $sec1);
+
+        $sec2 = $DB->get_record('course_sections', ['course' => $course->id, 'section' => 2], '*', MUST_EXIST);
+        $sec2->name = 'APIs & Testing';
+        $DB->update_record('course_sections', $sec2);
+
+        $this->getDataGenerator()->create_module(
+            'page',
+            ['course' => $course->id, 'section' => 0, 'name' => 'Syllabus & Schedule']
+        );
+        $this->getDataGenerator()->create_module('forum', ['course' => $course->id, 'section' => 1, 'name' => 'Student Q&A']);
+        $this->getDataGenerator()->create_module('page', ['course' => $course->id, 'section' => 2, 'name' => 'Contract & Tests']);
+        rebuild_course_cache($course->id, true);
+
+        $PAGE->set_course($course);
+        $PAGE->set_url('/course/view.php', ['id' => $course->id]);
+        $renderer = $PAGE->get_renderer('format_gridflow');
+        $format = course_get_format($course);
+        $settings = $format->get_settings();
+
+        foreach ([GRIDFLOW_LAYOUT_GRID, GRIDFLOW_LAYOUT_ACCORDION] as $layout) {
+            $html = $renderer->render_gridflow($course, $settings, $layout);
+            $this->assertStringContainsString('Syllabus &amp; Schedule', $html);
+            $this->assertStringContainsString('Setup &amp; Tooling', $html);
+            $this->assertStringContainsString('Student Q&amp;A', $html);
+            $this->assertStringNotContainsString('&amp;amp;', $html);
+        }
+
+        $singlehtml = $renderer->render_single_section($course, 1, get_fast_modinfo($course));
+        $this->assertStringContainsString('Setup &amp; Tooling', $singlehtml);
+        $this->assertStringContainsString('Student Q&amp;A', $singlehtml);
+        $this->assertStringContainsString('APIs &amp; Testing', $singlehtml);
+        $this->assertStringNotContainsString('&amp;amp;', $singlehtml);
     }
 }

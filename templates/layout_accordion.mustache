@@ -100,10 +100,10 @@
                 {{^islabel}}
                 {{#iconurl}}<img class="gf-act-icon" src="{{iconurl}}" alt="" aria-hidden="true">{{/iconurl}}
                 {{#hasurl}}
-                <a href="{{url}}" class="gf-act-link">{{title}}</a>
+                <a href="{{url}}" class="gf-act-link">{{{title}}}</a>
                 {{/hasurl}}
                 {{^hasurl}}
-                <span class="gf-act-link gf-act-restricted">{{title}}</span>
+                <span class="gf-act-link gf-act-restricted">{{{title}}}</span>
                 {{/hasurl}}
                 {{#hascompletion}}<span class="gf-check {{#completed}}gf-done{{/completed}}" aria-hidden="true">{{#completed}}✓{{/completed}}{{^completed}}○{{/completed}}</span>{{/hascompletion}}
                 {{#hasavailableinfo}}<div class="gf-availability">{{{availableinfo}}}</div>{{/hasavailableinfo}}
@@ -141,7 +141,7 @@
                  aria-expanded="{{#defaultexpanded}}true{{/defaultexpanded}}{{^defaultexpanded}}false{{/defaultexpanded}}"
                  aria-controls="gf-panel-{{id}}">
                 <span class="gf-num">{{index}}</span>
-                <span class="gf-acc-title">{{title}}</span>
+                <span class="gf-acc-title">{{{title}}}</span>
                 {{#hidden}}<span class="gf-badge-hidden">{{#str}}hidefromothers, format_gridflow{{/str}}</span>{{/hidden}}
                 {{#hasprogress}}<span class="gf-acc-progress">{{completedactivities}}/{{totalactivities}}</span>{{/hasprogress}}
                 {{#isallcompleted}}<span class="gf-badge-done" aria-label="{{#str}}allcomplete, format_gridflow{{/str}}">✓</span>{{/isallcompleted}}
@@ -171,10 +171,10 @@
                         {{^islabel}}
                         {{#iconurl}}<img class="gf-act-icon" src="{{iconurl}}" alt="" aria-hidden="true">{{/iconurl}}
                         {{#hasurl}}
-                        <a href="{{url}}" class="gf-act-link">{{title}}</a>
+                        <a href="{{url}}" class="gf-act-link">{{{title}}}</a>
                         {{/hasurl}}
                         {{^hasurl}}
-                        <span class="gf-act-link gf-act-restricted">{{title}}</span>
+                        <span class="gf-act-link gf-act-restricted">{{{title}}}</span>
                         {{/hasurl}}
                         {{#hascompletion}}<span class="gf-check {{#completed}}gf-done{{/completed}}" aria-hidden="true">{{#completed}}✓{{/completed}}{{^completed}}○{{/completed}}</span>{{/hascompletion}}
                         {{#hasavailableinfo}}<div class="gf-availability">{{{availableinfo}}}</div>{{/hasavailableinfo}}
