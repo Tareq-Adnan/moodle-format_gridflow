@@ -345,6 +345,7 @@
 
 #gridflow-wrap li.gf-activity {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: .65rem;
     padding: .5rem .6rem;
@@ -352,6 +353,12 @@
     border-radius: 8px;
     font-size: .86rem;
     transition: background-color .14s ease;
+}
+
+#gridflow-wrap li.gf-activity .gf-availability {
+    flex: 0 0 100%;
+    margin-top: -.4rem;
+    padding-inline-start: 38px;
 }
 
 #gridflow-wrap li.gf-activity:hover {
@@ -567,7 +574,7 @@
     font-size: .7rem;
     font-weight: 500;
     background: #fcefdc;
-    color: #90682f;
+    color: #7a531d;
     border-radius: 999px;
     padding: 2px 8px;
     flex-shrink: 0;
@@ -923,6 +930,7 @@
 
 #gridflow-wrap .gf-tray-list li.gf-activity {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: .65rem;
     padding: .48rem .6rem;
@@ -930,6 +938,10 @@
     border-radius: 8px;
     font-size: .82rem;
     transition: background-color .14s ease;
+}
+
+#gridflow-wrap .gf-tray-list li.gf-activity .gf-availability {
+    padding-inline-start: 44px;
 }
 
 #gridflow-wrap .gf-tray-list li.gf-activity:hover {
@@ -959,7 +971,7 @@
 
 #gridflow-wrap .gf-act-type {
     font-size: .7rem;
-    color: #94a3b8;
+    color: #64748b;
     flex-shrink: 0;
 }
 
@@ -1433,7 +1445,7 @@
 }
 
 #gridflow-wrap .accstyle-2 .gf-acc-header .gf-acc-progress {
-    color: #cfe2f2;
+    color: #eef6fc;
 }
 
 #gridflow-wrap .accstyle-2 .gf-acc-header .gf-acc-progress.is-done {

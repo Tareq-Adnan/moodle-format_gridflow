@@ -5,9 +5,9 @@ Grid Flow is a modern, responsive, and visually engaging course format plugin fo
 ## Key Features
 
 *   **Dual View Modes:**
-    *   **Grid / Card Layout:** Displays course sections as structured cards with activity summaries, expandable inline activity lists, and single-section drill-down pages.
-    *   **Accordion / List Layout:** Displays course sections in a clean, vertical accordion format with per-user section expansion persistence.
-*   **Progress Tracking & Instructor Info:** Displays overall course completion progress and course contacts in the accordion header alongside section progress indicators.
+    *   **Grid / Card Layout:** Displays course sections as responsive multi-column cards with a row-spanning activity tray, summary previews, and single-section drill-down pages.
+    *   **Accordion / List Layout:** Displays course sections in a clean, vertical accordion format with aligned icon/number rails and per-user section expansion persistence.
+*   **Progress Tracking & Instructor Info:** Displays overall course completion progress, a clickable section-segmented jump bar, and course contacts in both Grid and Accordion headers.
 *   **Moodle Course Index & Delegated Sections:** Full compatibility with Moodle's Course Index drawer, `mod_subsection`, `mod_label`, and availability restriction notices.
 *   **Core Editing Integration:** Full support for Moodle's reactive state editing framework, including drag-and-drop, activity chooser, section renaming, and bulk course management actions.
 
@@ -40,7 +40,7 @@ Instructors can customize these per course under **Course settings > Course form
 
 ## Privacy
 
-This plugin does not store any personal data in the Moodle database (`\core_privacy\local\metadata\null_provider`).
+This plugin does not store any personal data in the Moodle database (`\core_privacy\local\metadata\null_provider`). Accordion section expand/collapse preferences are stored locally in the user's browser via `localStorage`.
 
 ## License
 

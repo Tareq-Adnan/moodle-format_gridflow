@@ -1,14 +1,11 @@
 # Changelog
 
-## 1.0.1
-- Fixed Privacy API provider (`\core_privacy\local\metadata\null_provider`).
-- Updated Moodle version compatibility metadata (`requires` Moodle 4.4+, `supported` 4.4–5.3) with safe delegated-section guards.
-- Rewrote section summaries via `file_rewrite_pluginfile_urls()` and `format_text()` and formatted section titles via `format_string()`.
-- Enabled Course Index integration (`uses_course_index()`) and unified `get_view_url()` routing.
-- Fixed course/admin default config propagation, `accordionheaderstyle` rendering, teacher discovery via `$CFG->coursecontact`, completion preloading, `mod_label` rendering, availability info display, and deleted-section prev/next navigation.
-- Replaced hardcoded English UI strings and removed `mod_imscp` dependency.
-- Upgraded Grid card activity toggle to a semantic accessible `<button>`, scoped CSS variables, fixed invalid CSS syntax, added RTL logical properties, and migrated AMD JS to ES6 (`grunt amd`, `eslint`, `stylelint`, `phpcs` clean).
-- Added PHPUnit tests (`tests/format_gridflow_test.php`, `tests/privacy/provider_test.php`) and GitHub Actions CI workflow.
-
 ## 1.0.0
-- Initial release with Grid/Card, Accordion/List, and Single Section view modes.
+- Initial public release of **Grid Flow** (`format_gridflow`) for Moodle 4.4–5.3.
+- Dual course view modes:
+  - **Grid / Card Layout:** Responsive multi-column section cards (`cardstyle-0/1/2`), row-spanning activity tray (`gf-row-tray`), summary previews, and single-section drill-down pages.
+  - **Accordion / List Layout:** Clean collapsible section cards with aligned `22px` icon/number rails, borderless General list, per-user expansion persistence, and customizable header styles (`accstyle-0/1/2`).
+- Open course header with overall completion progress, clickable section-segmented jump bar, and instructor info across both layouts.
+- Full Moodle Course Index, delegated subsection (`mod_subsection`), `mod_label`, availability restriction, and reactive edit-mode compatibility.
+- Site-wide admin defaults and per-course format configuration options.
+- GDPR-compliant `\core_privacy\local\metadata\null_provider` and PHPUnit test coverage.
