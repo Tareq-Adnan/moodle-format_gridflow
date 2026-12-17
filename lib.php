@@ -316,16 +316,30 @@ class format_gridflow extends core_courseformat\base {
             4 => '4 ' . new lang_string('columns', 'format_gridflow'),
         ];
 
+        $hiddensectionslist = new core\output\choicelist();
+        $hiddensectionslist->set_allow_empty(false);
+        $hiddensectionslist->add_option(
+            1,
+            new lang_string('hiddensectionsinvisible'),
+            [
+                'description' => new lang_string('hiddensectionsinvisible_description'),
+            ]
+        );
+        $hiddensectionslist->add_option(
+            0,
+            new lang_string('hiddensectionscollapsed'),
+            [
+                'description' => new lang_string('hiddensectionscollapsed_description'),
+            ]
+        );
+
         return [
             'hiddensections' => [
                 'label' => new lang_string('hiddensections'),
-                'help' => 'hiddensections',
-                'help_component' => 'moodle',
-                'element_type' => 'select',
-                'element_attributes' => [[
-                    0 => new lang_string('hiddensectionscollapsed'),
-                    1 => new lang_string('hiddensectionsinvisible'),
-                ]],
+                'element_type' => 'choicedropdown',
+                'element_attributes' => [
+                    $hiddensectionslist,
+                ],
             ],
             'gridflowlayout' => $this->select_option('gridflowlayout', [
                 FORMAT_GRIDFLOW_LAYOUT_GRID => new lang_string('gridflow_layout_grid', 'format_gridflow'),
