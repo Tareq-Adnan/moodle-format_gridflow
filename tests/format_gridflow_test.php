@@ -383,4 +383,51 @@ final class format_gridflow_test extends \advanced_testcase {
         $expandedacc = $renderer->render_gridflow($course, $disabled, FORMAT_GRIDFLOW_LAYOUT_ACCORDION);
         $this->assertStringContainsString('aria-expanded="true"', $expandedacc);
     }
+
+    /**
+     * Test course edit form builds and renders without deprecated help string notices.
+     *
+     * @return void
+     */
+    public function test_course_edit_form_renders_without_deprecation(): void {
+        global $CFG, $DB, $PAGE;
+
+        $this->resetAfterTest(true);
+        $this->setAdminUser();
+
+        require_once($CFG->dirroot . '/course/tests/fixtures/testable_course_edit_form.php');
+
+        $course = $this->getDataGenerator()->create_course(['format' => 'gridflow']);
+        $category = $DB->get_record('course_categories', ['id' => $course->category], '*', MUST_EXIST);
+        $context = \context_course::instance($course->id);
+
+        $PAGE = new \moodle_page();
+        $PAGE->set_context($context);
+        $PAGE->set_course($course);
+        $PAGE->set_url('/course/edit.php', ['id' => $course->id]);
+
+        $args = [
+            'course' => $course,
+            'category' => $category,
+            'editoroptions' => [
+                'context' => $context,
+                'subdirs' => 0,
+            ],
+            'returnto' => new \moodle_url('/'),
+            'returnurl' => new \moodle_url('/'),
+        ];
+
+        $courseform = new \testable_course_edit_form(null, $args);
+        $courseform->definition_after_data();
+        $html = $courseform->render();
+
+        $this->assertStringContainsString('name="hiddensections"', $html);
+        $this->assertStringContainsString(get_string('hiddensectionscollapsed_description'), $html);
+        $this->assertStringContainsString(get_string('hiddensectionsinvisible_description'), $html);
+        $this->assertDebuggingNotCalled();
+
+        $format = course_get_format($course);
+        $this->assertSame(['hiddensections' => 0], $format->validate_course_format_options(['hiddensections' => 0]));
+        $this->assertSame(['hiddensections' => 1], $format->validate_course_format_options(['hiddensections' => 1]));
+    }
 }

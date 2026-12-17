@@ -319,6 +319,9 @@
 }
 
 #gridflow-wrap div.gf-activity {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
     transition: all .5s ease;
     border-radius: 8px;
 }
@@ -469,6 +472,8 @@
 }
 
 #gridflow-wrap .gf-act-link:not(li > .gf-act-link) {
+    flex: 1;
+    width: 100%;
     padding: 24px;
     background: #fff;
     border: 1px solid #ebf0f9;
